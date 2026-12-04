@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>চা সিক্কা (Cha Sikka) — নরসিংদী রেলওয়ে স্টেশন</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDK v10.12.2 for Realtime Database real-time sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+  <style>
+    /* Artwork-Picked Palette Tokens from Cha Sikka Illustration */
+    :root {
+      --bg-forest: #F3E7CE;
+      --bg-card: #FAF3E4;
+      --bg-elevated: #EAD9B7;
+      --sikka-gold: #DF5614;
+      --sikka-gold-deep: #C9480C;
+      --emerald-live: #2D6E35;
+      --text-cream: #1E2528;
+      --text-muted: #5E4B3A;
+      --bkash-pink: #E2136E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--bg-forest);
+      color: var(--text-cream);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(223, 86, 20, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(198, 138, 43, 0.1) 0%, transparent 45%);
+      overflow-x: hidden;
+    }
+
+    .font-playfair {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Tactile 3D Push Buttons */
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      border-radius: 0.95rem;
+      transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+      transform: translateY(0);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #EB6420 0%, #DF5614 100%);
+      color: #FAF3E4;
+      border: 1px solid #C9480C;
+      border-bottom: 4px solid #8E2F05;
+      box-shadow: 0 5px 15px rgba(223, 86, 20, 0.24);
+    }
+    .btn-gold:active:not(:disabled) {
+      border-bottom-width: 1px;
+      box-shadow: 0 2px 6px rgba(223, 86, 20, 0.16);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #3A8644 0%, #2D6E35 100%);
+      color: #FAF3E4;
+      border: 1px solid #225629;
+      border-bottom: 4px solid #15381A;
+      box-shadow: 0 5px 15px rgba(45, 110, 53, 0.22);
+    }
+    .btn-emerald:active:not(:disabled) {
+      border-bottom-width: 1px;
+      box-shadow: 0 2px 6px rgba(45, 110, 53, 0.16);
+    }
+
+    .btn-forest {
+      background: linear-gradient(180deg, #F3E7CE 0%, #EAD9B7 100%);
+      color: #1E2528;
+      border: 1px solid #C68A2B;
+      border-bottom: 4px solid #9A6A1D;
+      box-shadow: 0 4px 10px rgba(30, 37, 40, 0.12);
+    }
+    .btn-forest:active:not(:disabled) {
+      border-bottom-width: 1px;
+      box-shadow: 0 1px 4px rgba(30, 37, 40, 0.12);
+    }
+
+    .btn-bkash {
+      background: linear-gradient(180deg, #F71F81 0%, #E2136E 100%);
+      color: #FFFFFF;
+      border: 1px solid #B00A53;
+      border-bottom: 4px solid #780438;
+      box-shadow: 0 5px 15px rgba(226, 19, 110, 0.25);
+    }
+    .btn-bkash:active:not(:disabled) {
+      border-bottom-width: 1px;
+      box-shadow: 0 2px 6px rgba(226, 19, 110, 0.16);
+    }
+
+    /* Rising Tea Steam Animation */
+    @keyframes riseSteam {
+      0% {
+        transform: translateY(7px) scaleX(0.85) rotate(-3deg);
+        opacity: 0;
+      }
+      35% {
+        opacity: 0.9;
+      }
+      75% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-24px) scaleX(1.22) rotate(6deg);
+        opacity: 0;
+      }
+    }
+
+    .steam-wisp-1 { animation: riseSteam 2.4s infinite ease-in-out; }
+    .steam-wisp-2 { animation: riseSteam 2.9s infinite ease-in-out 0.7s; }
+    .steam-wisp-3 { animation: riseSteam 2.6s infinite ease-in-out 1.35s; }
+
+    .card-steam {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-steam::after {
+      content: '';
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(223, 86, 20, 0.14) 0%, transparent 72%);
+      animation: riseSteam 3.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      75% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .status-pulse::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: currentColor;
+      animation: pulseDot 1.8s infinite ease-out;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(290px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+
+  <!-- Toast Notification Box -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== 75vh VIEWPORT OFFER OVERLAY ==================== -->
+  <div id="offer-overlay-backdrop" class="fixed inset-0 z-50 hidden bg-[#1E2528]/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div id="offer-overlay-card" class="w-full max-w-2xl h-[75vh] min-h-[450px] max-h-[700px] rounded-[2rem] p-5 sm:p-7 text-[#1E2528] shadow-2xl border-2 relative overflow-hidden flex flex-col justify-between animate-fade-up">
+      <!-- Ambient Decorative Glows -->
+      <div class="absolute -right-14 -top-14 w-56 h-56 rounded-full bg-[#DF5614]/15 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-14 -bottom-14 w-56 h-56 rounded-full bg-[#C68A2B]/18 blur-2xl pointer-events-none"></div>
+
+      <!-- Top Row: Offer Badge + Promo Note + Dismiss Button -->
+      <div class="relative z-10 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="offer-ov-badge" class="px-3.5 py-1 rounded-full bg-[#FAF3E4] border border-[#DF5614]/50 text-[#DF5614] text-xs sm:text-sm font-extrabold tracking-wide shadow-sm">
+            🔥 আজকের বিশেষ অফার
+          </span>
+          <span id="offer-ov-promo" class="px-3 py-1 rounded-full bg-[#2D6E35] text-[#FAF3E4] text-xs font-extrabold shadow">
+            ৳৫০+ অর্ডারে অটো স্ট্যাম্প!
+          </span>
+        </div>
+
+        <button onclick="dismissOfferOverlay()" aria-label="অফার বন্ধ করুন" class="btn-3d btn-forest px-3.5 py-2 text-xs sm:text-sm">
+          <span>✕ বন্ধ করুন</span>
+        </button>
+      </div>
+
+      <!-- Center Scrollable Area: Custom Offer Image + Copy + Price-Cut or 2-Item Combo Deal -->
+      <div class="relative z-10 my-auto py-2.5 overflow-y-auto no-scrollbar space-y-3">
+        <div id="offer-ov-image-wrap" class="hidden w-full rounded-2xl overflow-hidden border-2 border-[#C68A2B]/60 bg-[#FAF3E4] shadow-lg">
+          <img id="offer-ov-image" src="" alt="চা সিক্কা বিশেষ অফার" class="w-full h-36 sm:h-44 object-cover block" />
+        </div>
+
+        <div class="space-y-1.5 text-center sm:text-left">
+          <div id="offer-ov-subtitle" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#C9480C]">
+            <span>☕ নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)</span>
+          </div>
+
+          <h2 id="offer-ov-headline" class="text-xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#1E2528]">
+            সিক্কা চা ও স্ন্যাক্স — নরসিংদী রেলওয়ে স্টেশনে!
+          </h2>
+
+          <p id="offer-ov-desc" class="text-xs sm:text-sm text-[#5E4B3A] leading-relaxed">
+            প্রতিদিন দুপুর ৩:০০টা থেকে রাত ১২:০০টা পর্যন্ত গরম সিক্কা চা, তন্দুরি চা, এডিবল কাপ চা ও স্পেশাল মালাই রুটি উপভোগ করুন।
+          </p>
+        </div>
+
+        <!-- Deal Card: Price-Cut Discount OR 2-Item Combined Combo Offer -->
+        <div id="offer-ov-deal-box" class="rounded-2xl bg-[#FAF3E4]/95 backdrop-blur-sm border border-[#C68A2B]/55 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="offer-ov-deal-tag" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4]">
+                অফার ডিল
+              </span>
+              <span id="offer-ov-savings-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#2D6E35]/15 text-[#2D6E35] border border-[#2D6E35]/35"></span>
+            </div>
+            <div id="offer-ov-deal-title" class="text-base sm:text-lg font-extrabold text-[#1E2528]"></div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <span id="offer-ov-original-price" class="hidden text-sm font-bold line-through text-[#5E4B3A]"></span>
+              <span id="offer-ov-final-price" class="text-xl sm:text-2xl font-extrabold text-[#DF5614]"></span>
+            </div>
+          </div>
+
+          <button id="offer-ov-add-btn" onclick="claimOfferDeal()" class="btn-3d btn-gold px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap flex-shrink-0">
+            <span id="offer-ov-cta-label">+ কার্টে যোগ করুন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Optional Phone Note + Browse Menu CTA -->
+      <div class="relative z-10 pt-2 border-t border-[#C68A2B]/35 flex flex-col sm:flex-row items-center justify-between gap-2 flex-shrink-0">
+        <span class="text-[11px] sm:text-xs text-[#5E4B3A] font-semibold">চেকআউটে মোবাইল নম্বর দেওয়া বাধ্যতামূলক নয়!</span>
+        <button onclick="dismissOfferOverlay()" class="w-full sm:w-auto btn-3d btn-emerald px-5 py-2.5 text-xs sm:text-sm">
+          <span>মেনু দেখুন →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Mini-Pill at Bottom-Right to Reopen the 75vh Offer Overlay Once Dismissed -->
+  <button id="reopen-offer-pill" onclick="reopenOfferOverlay()" class="hidden fixed bottom-20 right-3.5 z-40 btn-3d btn-gold px-3.5 py-2 text-xs shadow-xl">
+    <span>🎁 অফার দেখুন</span>
+  </button>
+
+  <!-- ==================== TOP HEADER (ZERO ADMIN LINKS, ZERO ADMIN BUTTONS, ZERO LOCK ICONS) ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#F3E7CE]/92 border-b border-[#C68A2B]/45 shadow-sm">
+    <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity with Animated Rising Steam Emblem -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#FAF3E4] flex items-center justify-center text-[#DF5614] shadow-sm border-2 border-[#DF5614]/50 flex-shrink-0 overflow-visible">
+          <svg class="w-8 h-8 overflow-visible" viewBox="0 0 36 36" fill="none">
+            <path class="steam-wisp-1" d="M12 10C12 7 14.5 6 14 3" stroke="#DF5614" stroke-width="2" stroke-linecap="round"/>
+            <path class="steam-wisp-2" d="M18 10C18 6.5 20.5 5.5 20 2.5" stroke="#2D6E35" stroke-width="2.2" stroke-linecap="round"/>
+            <path class="steam-wisp-3" d="M24 10C24 7 26 6 25.5 3.5" stroke="#C68A2B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9 13H27L24.5 29C24.2 30.8 22.7 32 20.9 32H15.1C13.3 32 11.8 30.8 11.5 29L9 13Z" fill="#DF5614"/>
+            <ellipse cx="18" cy="13" rx="9" ry="2.2" fill="#2D6E35"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-extrabold leading-none text-[#1E2528]">চা <span class="text-[#DF5614]">সিক্কা</span></h1>
+          <p class="text-[11px] text-[#5E4B3A] font-semibold leading-tight mt-0.5 truncate">নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে) • চায়ের কাপে, আভিজাত্যের ছোঁয়া</p>
+        </div>
+      </div>
+
+      <!-- Share Menu Link, বিকাশ BANGLA QR & Sound Mute Toggle -->
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button onclick="shareMenuLink()" class="btn-3d btn-forest px-2.5 py-2 text-xs" title="মেনু লিংক শেয়ার করুন">
+          <span>🔗 শেয়ার</span>
+        </button>
+        <button onclick="openQrModal()" class="btn-3d btn-bkash px-2.5 py-2 text-xs" title="বিকাশ BANGLA QR পেমেন্ট">
+          <span>📱 QR</span>
+        </button>
+        <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="সাউন্ড মিউট বা আনমিউট" class="btn-3d btn-forest px-2.5 py-2 text-xs" title="সাউন্ড মিউট / আনমিউট">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Operational Status Badge (3:00 PM – 12:00 AM) -->
+    <div id="live-status-bar" class="bg-[#FAF3E4] border-t border-[#C68A2B]/35 text-[#1E2528] px-3.5 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors">
+      <div class="flex items-center gap-2 font-bold">
+        <span id="live-status-dot" class="relative w-2.5 h-2.5 rounded-full bg-[#2D6E35] text-[#2D6E35] status-pulse inline-block flex-shrink-0"></span>
+        <span id="live-status-text" class="text-[#2D6E35]">এখন খোলা আছে</span>
+      </div>
+      <span class="text-[11px] font-bold text-[#DF5614]">প্রতিদিন ৩:০০ PM – ১২:০০ AM</span>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-3xl mx-auto px-3.5 pt-4 space-y-6">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#FAF3E4] via-[#F3E7CE] to-[#EAD9B7] text-[#1E2528] p-5 sm:p-7 shadow-xl border-2 border-[#C68A2B]/50">
+      <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-[#DF5614]/12 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-[#C68A2B]/15 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="text-center sm:text-left space-y-2.5 flex-1">
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FAF3E4] border border-[#DF5614]/45 text-[#DF5614] text-xs font-extrabold shadow-xs">
+            🚉 নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)
+          </span>
+
+          <div class="font-playfair italic text-xs sm:text-sm tracking-widest uppercase text-[#DF5614] font-bold">
+            LIFE IS LIKE A CUP OF TEA
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#1E2528]">
+            ভালো চা, <span class="text-[#DF5614]">ভালো সময়</span>
+          </h2>
+
+          <p class="text-xs sm:text-sm text-[#5E4B3A] font-semibold leading-relaxed max-w-md">
+            চায়ের কাপে, আভিজাত্যের ছোঁয়া। নরসিংদী রেলওয়ে স্টেশনের এক্সিট এর ঠিক ডান পাশে — গরম সিক্কা চা, তন্দুরি চা, এডিবল কাপ চা ও স্ন্যাক্স উপভোগ করুন।
+          </p>
+
+          <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+            <button onclick="scrollToEl('menu-section')" class="btn-3d btn-gold px-4 py-2.5 text-xs sm:text-sm">
+              <span>☕ মেনু দেখুন</span>
+            </button>
+            <button onclick="scrollToEl('loyalty-section')" class="btn-3d btn-emerald px-3.5 py-2.5 text-xs sm:text-sm">
+              <span>🎡 ১০-স্ট্যাম্প স্পিন</span>
+            </button>
+            <button onclick="reopenOfferOverlay()" class="btn-3d btn-forest px-3.5 py-2.5 text-xs sm:text-sm">
+              <span>🎁 অফার দেখুন</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Steaming Sikka Tea Glass SVG -->
+        <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex-shrink-0 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-[#DF5614]/15 to-[#C68A2B]/20 border-2 border-[#C68A2B]/55"></div>
+          <svg class="w-28 h-28 relative z-10 drop-shadow-md" viewBox="0 0 120 120" fill="none">
+            <path class="steam-wisp-1" d="M46 46C46 37 53 35 51 26" stroke="#DF5614" stroke-width="3" stroke-linecap="round"/>
+            <path class="steam-wisp-2" d="M62 43C62 33 69 31 66 22" stroke="#2D6E35" stroke-width="3.2" stroke-linecap="round"/>
+            <path class="steam-wisp-3" d="M76 46C76 37 83 35 81 27" stroke="#C68A2B" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M84 52C95 45 103 52 99 61C93 66 84 61 84 52Z" fill="#2D6E35"/>
+            <path d="M84 52C90 54 94 57 99 61" stroke="#FAF3E4" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M34 55H86L80 99C79.3 104 75.2 107 70.2 107H49.8C44.8 107 40.7 104 40 99L34 55Z" fill="url(#sikkaGlassGrad)" stroke="#C68A2B" stroke-width="2"/>
+            <path d="M37 64H83L79 96H41L37 64Z" fill="#DF5614" fill-opacity="0.88"/>
+            <path d="M47 64L49 96" stroke="#FAF3E4" stroke-width="1.5" stroke-opacity="0.55"/>
+            <path d="M60 64V96" stroke="#FAF3E4" stroke-width="1.5" stroke-opacity="0.55"/>
+            <path d="M73 64L71 96" stroke="#FAF3E4" stroke-width="1.5" stroke-opacity="0.55"/>
+            <ellipse cx="60" cy="55" rx="26" ry="5.5" fill="#C68A2B" stroke="#1E2528" stroke-width="1.5"/>
+            <defs>
+              <linearGradient id="sikkaGlassGrad" x1="34" y1="55" x2="86" y2="107" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FAF3E4"/>
+                <stop offset="1" stop-color="#EAD9B7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== NON-REPEATING CYCLING MOOD TEA SUGGESTIONS ==================== -->
+    <section class="rounded-3xl bg-[#FAF3E4] border border-[#C68A2B]/45 p-4 sm:p-5 shadow-md space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold text-[#DF5614]">মুড অনুযায়ী সাজেশন</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#1E2528]">প্রতি ক্লিকে নতুন অপশন (রিপিট ছাড়া)</h3>
+        </div>
+        <span id="mood-status-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAD9B7] text-[#DF5614] border border-[#C68A2B]/40">মুড বেছে নিন</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <button onclick="selectMood('refreshing')" id="mood-btn-refreshing" class="mood-btn btn-3d btn-forest py-2.5 px-2 flex-col gap-0.5">
+          <span class="text-lg">🍋</span>
+          <span>রিফ্রেশিং</span>
+        </button>
+        <button onclick="selectMood('special')" id="mood-btn-special" class="mood-btn btn-3d btn-forest py-2.5 px-2 flex-col gap-0.5">
+          <span class="text-lg">✨</span>
+          <span>স্পেশাল</span>
+        </button>
+        <button onclick="selectMood('energy')" id="mood-btn-energy" class="mood-btn btn-3d btn-forest py-2.5 px-2 flex-col gap-0.5">
+          <span class="text-lg">⚡</span>
+          <span>ক্লান্তি দূর</span>
+        </button>
+        <button onclick="selectMood('snacks')" id="mood-btn-snacks" class="mood-btn btn-3d btn-forest py-2.5 px-2 flex-col gap-0.5">
+          <span class="text-lg">🥐</span>
+          <span>আড্ডা ও স্ন্যাক্স</span>
+        </button>
+      </div>
+
+      <div id="mood-suggestion-card" class="hidden rounded-2xl bg-[#EAD9B7] border border-[#DF5614]/45 p-3.5 space-y-2.5 animate-fade-up">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="mood-tag" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4]"></span>
+              <span id="mood-index-label" class="text-[11px] font-bold text-[#5E4B3A]"></span>
+              <span id="mood-out-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-700 text-white">স্টক আউট</span>
+            </div>
+            <h4 id="mood-title" class="text-base font-extrabold text-[#1E2528] mt-1"></h4>
+            <p id="mood-desc" class="text-xs text-[#5E4B3A]"></p>
+          </div>
+          <div id="mood-price" class="text-lg font-extrabold text-[#DF5614] whitespace-nowrap"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <button onclick="cycleMoodNext()" class="btn-3d btn-forest px-3 py-2 text-xs flex-1 sm:flex-none">
+            <span>🔄 অন্য অপশন দেখুন</span>
+          </button>
+          <button id="mood-add-cart-btn" class="btn-3d btn-gold px-4 py-2 text-xs flex-1 sm:flex-none">
+            <span>+ কার্টে যোগ করুন</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SMART COMBO SUGGESTIONS (TEA + SNACKS) ==================== -->
+    <section class="rounded-3xl bg-[#FAF3E4] border border-[#C68A2B]/45 p-4 sm:p-5 shadow-md space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold text-[#DF5614]">চা + স্ন্যাক্স পেয়ার</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#1E2528]">স্মার্ট কম্বো সাজেশন</h3>
+        </div>
+        <span id="combo-active-hint" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#2D6E35]/15 text-[#2D6E35] border border-[#2D6E35]/35">জনপ্রিয় কম্বো</span>
+      </div>
+
+      <div id="smart-combos-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- ==================== FULL MENU SECTION ==================== -->
+    <section id="menu-section" class="space-y-4">
+      <div class="flex items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#DF5614]">মেনু তালিকা</span>
+          <h3 class="text-2xl font-extrabold text-[#1E2528]">গরম চা ও স্ন্যাক্স</h3>
+        </div>
+        <div class="relative w-36 sm:w-48">
+          <input id="menu-search" type="text" oninput="renderMenu()" placeholder="আইটেম খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-[#FAF3E4] text-[#1E2528] placeholder-[#5E4B3A]/70 border border-[#C68A2B]/50 focus:outline-none focus:border-[#DF5614]" />
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</span>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5">
+        <button onclick="selectCategory('all')" data-cat="all" class="cat-pill btn-3d btn-gold px-3.5 py-2 text-xs whitespace-nowrap">সব আইটেম</button>
+        <button onclick="selectCategory('rong')" data-cat="rong" class="cat-pill btn-3d btn-forest px-3.5 py-2 text-xs whitespace-nowrap">🫖 রং চা</button>
+        <button onclick="selectCategory('dudh')" data-cat="dudh" class="cat-pill btn-3d btn-forest px-3.5 py-2 text-xs whitespace-nowrap">🥛 দুধ চা</button>
+        <button onclick="selectCategory('edible')" data-cat="edible" class="cat-pill btn-3d btn-forest px-3.5 py-2 text-xs whitespace-nowrap">🍪 এডিবল কাপ চা</button>
+        <button onclick="selectCategory('snacks')" data-cat="snacks" class="cat-pill btn-3d btn-forest px-3.5 py-2 text-xs whitespace-nowrap">🥐 স্ন্যাক্স</button>
+      </div>
+
+      <!-- Edible Cup Flavor Note -->
+      <div id="edible-flavor-note" class="rounded-2xl bg-[#FAF3E4] border border-[#C68A2B]/50 p-3.5 flex items-start gap-2.5 shadow-xs">
+        <span class="text-xl leading-none mt-0.5">📌</span>
+        <p class="text-xs sm:text-sm font-semibold text-[#1E2528] leading-relaxed">
+          <span class="text-[#DF5614] font-extrabold">বি.দ্র.:</span> চকলেট ও ভ্যানিলা কাপের ফ্লেভার বোঝানো হয়েছে, চায়ের ফ্লেভার নয়; উভয়টি একই রকম দুধ চা দিয়ে পরিবেশন করা হয়।
+        </p>
+      </div>
+
+      <!-- Menu Cards -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== 10-STAMP LOYALTY CARD & 10TH-STAMP SPIN WHEEL ==================== -->
+    <section id="loyalty-section" class="rounded-3xl bg-gradient-to-br from-[#FAF3E4] via-[#F3E7CE] to-[#EAD9B7] text-[#1E2528] p-5 shadow-xl border-2 border-[#C68A2B]/55 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4] text-[11px] font-extrabold mb-1">১০-স্ট্যাম্প কার্ড ও ১০ম স্পিন</span>
+          <h3 class="text-xl font-extrabold">৯টি স্ট্যাম্প পূরণ হলে ১০ নম্বর বারে স্পিন!</h3>
+          <p class="text-xs text-[#5E4B3A] mt-0.5 leading-relaxed">
+            চেকআউটে ঐচ্ছিকভাবে মোবাইল নম্বর দিলে ৳৫০ বা তার বেশি টাকার অর্ডারে স্বয়ংক্রিয়ভাবে ১টি স্ট্যাম্প যুক্ত হয় (অ্যাডমিন কনফার্ম হলে ভেরিফাইড হয়)। ৯টি ভেরিফাইড স্ট্যাম্প হলে ১০ নম্বর বারে স্পিন করে পুরস্কার জিতুন!
+          </p>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <span id="stamp-count-badge" class="text-lg font-extrabold text-[#DF5614]">০ / ৯</span>
+          <div class="text-[10px] text-[#5E4B3A]">ভেরিফাইড স্ট্যাম্প</div>
+        </div>
+      </div>
+
+      <!-- Optional Customer Mobile Lookup -->
+      <div class="flex gap-2">
+        <input id="loyalty-phone-input" type="tel" placeholder="মোবাইল নম্বর লিখুন (ঐচ্ছিক — স্ট্যাম্প দেখতে)" class="flex-1 px-3 py-2.5 rounded-xl bg-[#FAF3E4] text-[#1E2528] placeholder-[#5E4B3A]/65 border border-[#C68A2B]/55 text-xs font-bold focus:outline-none focus:border-[#DF5614]" />
+        <button onclick="checkCustomerStamps()" class="btn-3d btn-gold px-3.5 py-2.5 text-xs whitespace-nowrap">
+          <span>স্ট্যাম্প দেখুন</span>
+        </button>
+      </div>
+
+      <!-- Verification Summary -->
+      <div class="rounded-2xl bg-[#FAF3E4]/90 px-3.5 py-2.5 border border-[#C68A2B]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="verified-stamps-label" class="font-bold text-[#2D6E35]">✅ ভেরিফাইড: ০টি</span>
+        <span id="pending-stamps-label" class="font-bold text-[#DF5614]">⏳ অ্যাডমিন কনফার্মেশনের অপেক্ষায়: ০টি</span>
+      </div>
+
+      <!-- 10 Stamp Slots (1..9 Stamps + 10th Spin Reward Slot) -->
+      <div id="stamp-slots-grid" class="grid grid-cols-5 gap-2"></div>
+
+      <!-- Recent Stamp Log -->
+      <div id="stamp-entries-list" class="space-y-1.5 text-xs"></div>
+
+      <!-- Spin Unlock Button -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span class="text-[11px] text-[#5E4B3A]">🎰 ৯টি ভেরিফাইড স্ট্যাম্প হলেই ১০ নম্বর বারে ফ্রি স্পিন!</span>
+        <button id="unlock-spin-btn" onclick="openSpinModal()" disabled class="btn-3d btn-emerald px-4 py-2.5 text-xs whitespace-nowrap">
+          <span>🎡 ১০ নম্বর স্পিন খুলুন</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SOCIAL MEDIA LINKS ==================== -->
+    <section class="rounded-3xl bg-[#FAF3E4] border border-[#C68A2B]/45 p-5 shadow-md space-y-4">
+      <div class="text-center">
+        <span class="text-xs font-bold text-[#DF5614]">আমাদের সোশ্যাল মিডিয়া</span>
+        <h3 class="text-xl font-extrabold text-[#1E2528]">চা সিক্কার সাথে যুক্ত থাকুন</h3>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <a href="https://www.tiktok.com/@cha__sikka?_r=1&_t=ZS-9BQF83iKoKr" target="_blank" rel="noopener noreferrer" onclick="playSound('click')" class="btn-3d btn-forest py-3 px-3 text-xs gap-2">
+          <svg class="w-5 h-5 text-[#1E2528]" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          <span class="font-extrabold">TikTok</span>
+        </a>
+
+        <a href="https://www.instagram.com/cha__sikka?srtk=eHF6YWhmOWp1ZXJ4" target="_blank" rel="noopener noreferrer" onclick="playSound('click')" class="btn-3d btn-forest py-3 px-3 text-xs gap-2">
+          <svg class="w-5 h-5 text-[#DF5614]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          <span class="font-extrabold text-[#C9480C]">Instagram</span>
+        </a>
+
+        <a href="https://www.facebook.com/share/19ywgGtAgB/" target="_blank" rel="noopener noreferrer" onclick="playSound('click')" class="btn-3d btn-forest py-3 px-3 text-xs gap-2">
+          <svg class="w-5 h-5 text-[#2D6E35]" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+          <span class="font-extrabold text-[#2D6E35]">Facebook</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer (Google Location Button EXCLUSIVELY Here; no street/plus-code text shown) -->
+    <footer class="pt-2 pb-6 text-center space-y-2 text-xs text-[#5E4B3A]">
+      <div class="font-extrabold text-sm text-[#1E2528]">চা সিক্কা (Cha Sikka) — চায়ের কাপে, আভিজাত্যের ছোঁয়া।</div>
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <span>নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)</span>
+        <a href="https://www.google.com/maps/search/?api=1&query=WPJ8%2B8R4%2C+Railway+Station+Road%2C+Narsingdi" target="_blank" rel="noopener noreferrer" onclick="playSound('pop')" class="btn-3d btn-gold px-3 py-1.5 text-xs">
+          <span>📍 Google Location</span>
+        </a>
+      </div>
+      <div>খোলা: প্রতিদিন ৩:০০ PM – ১২:০০ AM • কিচেন WhatsApp: <strong class="text-[#DF5614]">01724230060</strong> • বিকাশ: <strong class="text-[#DF5614]">01624255960</strong></div>
+    </footer>
+  </main>
+
+  <!-- ==================== FLOATING CART BAR ==================== -->
+  <div id="floating-cart-bar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-3xl hidden">
+    <div class="rounded-2xl bg-[#FAF3E4]/95 backdrop-blur-md text-[#1E2528] px-4 py-3 shadow-2xl border border-[#C68A2B]/60 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#DF5614] text-[#FAF3E4] flex items-center justify-center font-extrabold text-sm">
+          <span id="cart-count-badge">০</span>
+        </div>
+        <div>
+          <div class="text-[11px] text-[#5E4B3A]">আপনার কার্ট</div>
+          <div class="text-base font-extrabold">মোট: <span id="cart-total-badge" class="text-[#2D6E35]">৳০</span></div>
+        </div>
+      </div>
+      <button onclick="openCartModal()" class="btn-3d btn-emerald px-4 py-2.5 text-xs sm:text-sm">
+        <span>কার্ট দেখুন →</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CART & WHATSAPP KITCHEN ORDER MODAL (PHONE OPTIONAL) ==================== -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-[#1E2528]/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FAF3E4] text-[#1E2528] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 border-t-4 border-[#DF5614] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#C68A2B]/35 pb-3">
+        <div>
+          <h3 class="text-xl font-extrabold text-[#1E2528]">☕ আপনার অর্ডার ও স্পট</h3>
+          <p class="text-[11px] text-[#5E4B3A] font-semibold">নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)</p>
+        </div>
+        <button onclick="closeCartModal()" class="btn-3d btn-forest px-3 py-1 text-xs">✕ বন্ধ</button>
+      </div>
+
+      <div id="cart-items-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+
+      <div class="rounded-2xl bg-[#EAD9B7] border border-[#C68A2B]/45 p-3 space-y-1">
+        <div class="flex items-center justify-between font-extrabold text-base">
+          <span>সর্বমোট:</span>
+          <span id="cart-modal-total" class="text-xl text-[#DF5614]">৳০</span>
+        </div>
+        <div id="cart-stamp-note" class="text-[11px] font-bold text-[#2D6E35]"></div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold block mb-1 text-[#1E2528]">টেবিল / স্টেশন পিক-আপ স্পট *</label>
+            <select id="order-spot" class="w-full px-3 py-2.5 rounded-xl bg-[#F3E7CE] text-[#1E2528] border border-[#C68A2B]/55 font-bold focus:outline-none focus:border-[#DF5614]">
+              <option value="Table 1">Table 1</option>
+              <option value="Table 2">Table 2</option>
+              <option value="Table 3">Table 3</option>
+              <option value="Table 4">Table 4</option>
+              <option value="Station Exit Right" selected>Station Exit Right (এক্সিট এর ঠিক ডান পাশে)</option>
+              <option value="Station Road Spot">Station Road Spot</option>
+              <option value="Platform Spot">Platform Spot</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1 text-[#1E2528]">আপনার নাম (ঐচ্ছিক)</label>
+            <input id="order-name" type="text" placeholder="যেমন: তানভীর (না দিলেও চলবে)" class="w-full px-3 py-2.5 rounded-xl bg-[#F3E7CE] text-[#1E2528] placeholder-[#5E4B3A]/60 border border-[#C68A2B]/55 focus:outline-none focus:border-[#DF5614]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold block mb-1 text-[#1E2528]">মোবাইল নম্বর (ঐচ্ছিক — শুধু লয়্যালটি স্ট্যাম্প জমাতে চাইলে দিন)</label>
+          <input id="order-phone" type="tel" placeholder="01XXXXXXXXX (না দিলেও অর্ডার করা যাবে)" class="w-full px-3 py-2.5 rounded-xl bg-[#F3E7CE] text-[#1E2528] placeholder-[#5E4B3A]/60 border border-[#C68A2B]/55 focus:outline-none focus:border-[#DF5614]" />
+        </div>
+
+        <div>
+          <label class="font-bold block mb-1 text-[#1E2528]">বিশেষ নোট (ঐচ্ছিক)</label>
+          <input id="order-note" type="text" placeholder="যেমন: চিনি কম / গরম" class="w-full px-3 py-2.5 rounded-xl bg-[#F3E7CE] text-[#1E2528] placeholder-[#5E4B3A]/60 border border-[#C68A2B]/55 focus:outline-none focus:border-[#DF5614]" />
+        </div>
+
+        <div>
+          <label class="font-bold block mb-1.5 text-[#1E2528]">পেমেন্ট পদ্ধতি</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="setPaymentMethod('Cash')" id="btn-pay-cash" class="btn-3d btn-emerald py-2.5 px-3 text-xs">💵 Cash at Counter</button>
+            <button type="button" onclick="setPaymentMethod('bKash')" id="btn-pay-bkash" class="btn-3d btn-forest py-2.5 px-3 text-xs">📱 bKash</button>
+          </div>
+        </div>
+
+        <div id="bkash-payment-panel" class="hidden rounded-2xl bg-[#EAD9B7] border border-[#E2136E]/55 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#E2136E]">বিকাশ নম্বর: 01624255960</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openQrModal()" class="px-2 py-1 rounded-lg bg-[#FAF3E4] border border-[#E2136E]/50 text-[#E2136E] font-bold text-[11px]">QR দেখুন</button>
+              <button type="button" onclick="copyBkashNumber()" class="px-2.5 py-1 rounded-lg bg-[#E2136E] text-white font-bold text-[11px]">নম্বর কপি</button>
+            </div>
+          </div>
+          <input id="order-trxid" type="text" placeholder="বিকাশ TrxID লিখুন (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl bg-[#FAF3E4] text-[#1E2528] placeholder-[#5E4B3A]/60 border border-[#E2136E]/40 focus:outline-none" />
+        </div>
+      </div>
+
+      <button onclick="submitKitchenOrder()" class="w-full btn-3d btn-gold py-3.5 px-4 text-sm">
+        <span>📲 কিচেন WhatsApp-এ অর্ডার পাঠান</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== বিকাশ BANGLA QR STANDEE MODAL (01624255960) ==================== -->
+  <div id="bkash-qr-modal" class="fixed inset-0 z-50 hidden bg-[#1E2528]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FAF3E4] text-[#1E2528] w-full max-w-sm rounded-3xl p-4 sm:p-5 space-y-3.5 border-t-4 border-[#E2136E] shadow-2xl text-center animate-fade-up">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-0.5 rounded-full bg-[#E2136E]/15 text-[#E2136E] text-xs font-extrabold">পেমেন্ট স্ক্যান করুন</span>
+        <button onclick="closeQrModal()" class="btn-3d btn-forest px-3 py-1 text-xs">✕ বন্ধ</button>
+      </div>
+
+      <!-- Exact Unmodified Standee Image Presentation (10358.jpg) -->
+      <div class="mx-auto w-full max-w-[295px] rounded-[1.6rem] bg-white border border-gray-200 shadow-lg pt-3.5 px-3.5 pb-4">
+        <div class="flex flex-col items-center justify-center pb-3">
+          <div class="flex items-center justify-center gap-1.5">
+            <span class="text-2xl font-extrabold tracking-tight text-[#E2136E]" style="line-height: 1;">বিকাশ</span>
+            <svg class="w-9 h-8" viewBox="0 0 64 56" fill="none">
+              <polygon points="8,4 36,12 24,26" fill="#E2136E"/>
+              <polygon points="36,12 46,24 24,26" fill="#C20E5D"/>
+              <polygon points="24,26 46,24 30,44" fill="#F43F8E"/>
+              <polygon points="46,24 59,21 48,31" fill="#E2136E"/>
+              <polygon points="14,34 24,26 22,48" fill="#9D0A4B"/>
+            </svg>
+          </div>
+          <div class="text-sm font-black tracking-[0.14em] text-[#D91A2A] mt-0.5">BANGLA QR</div>
+        </div>
+
+        <div class="rounded-t-[1.35rem] rounded-b-xl bg-[#E2136E] pt-5 px-4 pb-6 flex flex-col items-center">
+          <div class="bg-white rounded-2xl p-3 w-full aspect-square flex flex-col items-center justify-between shadow-inner">
+            <img id="bkash-standee-img" src="10358.jpg" alt="বিকাশ BANGLA QR 01624255960" onerror="this.classList.add('hidden'); document.getElementById('bkash-qr-canvas-wrap').classList.remove('hidden');" class="w-full h-full object-contain rounded-lg" />
+            <div id="bkash-qr-canvas-wrap" class="hidden w-full h-full flex flex-col items-center justify-between">
+              <canvas id="bkash-qr-canvas" width="210" height="210" class="w-[84%] h-[84%] object-contain"></canvas>
+              <div class="text-[15px] font-bold tracking-[0.18em] text-[#111111] pt-0.5">01624255960</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-[#5E4B3A] font-semibold">
+        বিকাশ অ্যাপ দিয়ে QR স্ক্যান করুন অথবা নিচের বাটনে নম্বর কপি করুন
+      </div>
+
+      <button onclick="copyBkashNumber()" class="w-full btn-3d btn-bkash py-3 text-xs sm:text-sm">
+        <span>📋 নম্বর কপি করুন (01624255960)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 10TH-STAMP SPIN WHEEL MODAL ==================== -->
+  <div id="spin-wheel-modal" class="fixed inset-0 z-50 hidden bg-[#1E2528]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FAF3E4] text-[#1E2528] w-full max-w-md rounded-3xl p-5 space-y-4 border-t-4 border-[#DF5614] shadow-2xl text-center animate-fade-up">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-0.5 rounded-full bg-[#2D6E35]/15 text-[#2D6E35] text-xs font-extrabold">১০ নম্বর স্ট্যাম্প স্পিন</span>
+        <button onclick="closeSpinModal()" class="btn-3d btn-forest px-3 py-1 text-xs">✕</button>
+      </div>
+
+      <h3 class="text-xl font-extrabold text-[#1E2528]">🎡 স্পিন হুইল ঘুরিয়ে পুরস্কার জিতুন!</h3>
+      <p class="text-xs text-[#5E4B3A]">
+        চাকা ঘুরিয়ে জিতে নিন চা সিক্কার দারুণ সব স্পেশাল পুরস্কার!
+      </p>
+
+      <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 text-2xl drop-shadow">🔻</div>
+        <canvas id="spin-canvas" width="256" height="256" class="w-64 h-64 rounded-full shadow-xl border-4 border-[#C68A2B]"></canvas>
+      </div>
+
+      <div id="spin-winner-box" class="hidden rounded-2xl bg-[#EAD9B7] border border-[#2D6E35]/50 p-3.5 space-y-2">
+        <div class="text-xs font-bold text-[#2D6E35]" id="spin-tier-badge"></div>
+        <div class="text-lg font-extrabold text-[#1E2528]" id="spin-winner-name"></div>
+        <button onclick="claimWonPrize()" class="w-full btn-3d btn-emerald py-2.5 text-xs">
+          <span>📲 পুরস্কার ক্লেইম করতে WhatsApp পাঠান</span>
+        </button>
+      </div>
+
+      <button id="spin-trigger-btn" onclick="runSpinWheel()" class="w-full btn-3d btn-gold py-3.5 text-sm">
+        <span>🎯 এখনই স্পিন করুন!</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const KITCHEN_WHATSAPP = '8801724230060';
+    const BKASH_NUMBER = '01624255960';
+    const SHARED_STATE_KEY = 'cha_sikka_state_v1';
+    const RTDB_STATE_PATH = 'cha_sikka_live_state_v1';
+    const STAMP_THRESHOLD = 50;
+    const STAMPS_FOR_SPIN = 9;
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAGq4-TUas3EkWcv0dCdLtt1wZaAJIft3g",
+      authDomain: "cha-sikka-live.firebaseapp.com",
+      databaseURL: "https://cha-sikka-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "cha-sikka-live",
+      storageBucket: "cha-sikka-live.firebasestorage.app",
+      messagingSenderId: "721757206882",
+      appId: "1:721757206882:web:a2df8d01c17260f9c0943b",
+      measurementId: "G-G9EM1M4X1N"
+    };
+
+    const DEFAULT_MENU = [
+      { id: 1, name: 'রেগুলার রং চা', category: 'rong', price: 10, desc: 'টাটকা চা পাতার কড়া ও ঝরঝরে স্বাদের রং চা।', badge: 'none', isRegularTea: true },
+      { id: 2, name: 'লেবু চা', category: 'rong', price: 30, desc: 'সতেজ লেবুর রসে রিফ্রেশিং গরম চা।', badge: 'none', isRegularTea: false },
+      { id: 3, name: 'তেঁতুল চা', category: 'rong', price: 30, desc: 'টক-মিষ্টি দেশি আমেজ ও চায়ের অনন্য মিশেল।', badge: 'none', isRegularTea: false },
+      { id: 4, name: 'গ্রিন টি', category: 'rong', price: 30, desc: 'হালকা ও ফ্রেশ গ্রিন টি, যাত্রার মাঝে আরামদায়ক।', badge: 'none', isRegularTea: false },
+
+      { id: 5, name: 'রেগুলার দুধ চা', category: 'dudh', price: 20, desc: 'ঘন দুধ ও চা পাতার চিরচেনা স্বাদের দুধ চা।', badge: 'none', isRegularTea: true },
+      { id: 6, name: 'সিক্কা চা / মটকা চা', category: 'dudh', price: 30, desc: 'মাটির ভাঁড়/মটকার সুবাসে চা সিক্কার সিগনেচার গরম দুধ চা।', badge: 'special', isRegularTea: false },
+      { id: 7, name: 'কফি দুধ চা', category: 'dudh', price: 30, desc: 'দুধ চা ও কফির ব্যালান্সড অ্যারোমা।', badge: 'none', isRegularTea: false },
+      { id: 8, name: 'হরলিক্স দুধ চা', category: 'dudh', price: 39, desc: 'ক্রিমি হরলিক্স ও ঘন দুধ চায়ের রিচ কাপ।', badge: 'none', isRegularTea: false },
+      { id: 9, name: 'মাসালা দুধ চা', category: 'dudh', price: 39, desc: 'এলাচ, দারুচিনি ও মসলার ঘ্রাণে গরম দুধ চা।', badge: 'none', isRegularTea: false },
+      { id: 10, name: 'মালাই চা', category: 'dudh', price: 49, desc: 'উপরে ঘন মালাইয়ের স্তরসহ রয়েল দুধ চা।', badge: 'special', isRegularTea: false },
+      { id: 11, name: 'চকলেট দুধ চা', category: 'dudh', price: 59, desc: 'চকলেটের মিষ্টি ছোঁয়ায় স্পেশাল দুধ চা।', badge: 'none', isRegularTea: false },
+      { id: 12, name: 'তন্দুরি চা', category: 'dudh', price: 59, desc: 'তপ্ত মাটির কাপে স্মোকি ফ্লেভারের তন্দুরি চা।', badge: 'special', isRegularTea: false },
+
+      { id: 13, name: 'রেগুলার এডিবল দুধ চা', category: 'edible', price: 59, desc: 'খাওয়ার উপযোগী ক্রিস্পি কাপে পরিবেশিত গরম দুধ চা।', badge: 'none', isRegularTea: false },
+      { id: 14, name: 'রেগুলার এডিবল মাসালা দুধ চা', category: 'edible', price: 59, desc: 'এডিবল কাপে মসলাদার গরম দুধ চা।', badge: 'none', isRegularTea: false },
+      { id: 15, name: 'চকলেট এডিবল মালাই চা', category: 'edible', price: 79, desc: 'চকলেট ফ্লেভারের এডিবল কাপে মালাই দুধ চা।', badge: 'special', isRegularTea: false },
+      { id: 16, name: 'ভ্যানিলা এডিবল মালাই চা', category: 'edible', price: 79, desc: 'ভ্যানিলা ফ্লেভারের এডিবল কাপে মালাই দুধ চা।', badge: 'none', isRegularTea: false },
+
+      { id: 17, name: 'পোড়া রুটি', category: 'snacks', price: 39, desc: 'চুলার আঁচে সেঁকা মুচমুচে গরম পোড়া রুটি।', badge: 'none', isRegularTea: false },
+      { id: 18, name: 'রেগুলার মালাই রুটি', category: 'snacks', price: 69, desc: 'নরম রুটির সাথে সুস্বাদু মালাই পরিবেশন।', badge: 'none', isRegularTea: false },
+      { id: 19, name: 'স্পেশাল মালাই রুটি', category: 'snacks', price: 99, desc: 'বাড়তি মালাই ও বাদামের ছোঁয়ায় স্পেশাল মালাই রুটি।', badge: 'special', isRegularTea: false },
+      { id: 20, name: 'দুধ ডেনিশ', category: 'snacks', price: 59, desc: 'নরম ও সুস্বাদু দুধ ডেনিশ, চায়ের দারুণ সঙ্গী।', badge: 'none', isRegularTea: false },
+      { id: 21, name: 'স্পেশাল দুধ ডেনিশ', category: 'snacks', price: 79, desc: 'প্রিমিয়াম দুধ ডেনিশ, বিকেল ও সন্ধ্যার আড্ডায় সেরা।', badge: 'out_of_stock', isRegularTea: false }
+    ];
+
+    const DEFAULT_SHARED_STATE = {
+      offerActive: true,
+      offerBadge: 'আজকের বিশেষ অফার',
+      offerSubtitle: 'নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)',
+      offerTitle: 'সিক্কা চা ও স্ন্যাক্স — নরসিংদী রেলওয়ে স্টেশনে!',
+      offerDesc: 'প্রতিদিন দুপুর ৩:০০টা থেকে রাত ১২:০০টা পর্যন্ত গরম সিক্কা চা, তন্দুরি চা, এডিবল কাপ চা ও স্পেশাল মালাই রুটি উপভোগ করুন।',
+      offerPromo: '৳৫০+ অর্ডারে অটো স্ট্যাম্প!',
+      offerCtaText: '+ কার্টে যোগ করুন',
+      offerTheme: 'forest-gold',
+      offerMode: 'discount',
+      offerItemId: 6,
+      offerPrice: 25,
+      offerComboItem1Id: 6,
+      offerComboItem2Id: 17,
+      offerComboPrice: 59,
+      offerImage: '',
+      stallControl: { mode: 'auto', note: '' },
+      menu: DEFAULT_MENU,
+      orders: [],
+      expenses: [],
+      loyalty: {}
+    };
+
+    const MOOD_POOLS = {
+      refreshing: [
+        { itemId: 2, tag: 'লেবু চা', desc: 'সতেজ লেবুর রসে ঝটপট ফ্রেশ হওয়ার সেরা কাপ।' },
+        { itemId: 4, tag: 'গ্রিন টি', desc: 'হালকা ও সতেজ গ্রিন টি, জার্নি বা কাজের মাঝে আরামদায়ক।' },
+        { itemId: 3, tag: 'তেঁতুল চা', desc: 'টক-মিষ্টি দেশি আমেজ ও চায়ের অনন্য মিশেল।' }
+      ],
+      special: [
+        { itemId: 6, tag: 'সিক্কা চা', desc: 'মাটির ভাঁড়/মটকার সুবাসে চা সিক্কার সিগনেচার গরম দুধ চা।' },
+        { itemId: 12, tag: 'তন্দুরি চা', desc: 'তপ্ত মাটির কাপে স্মোকি স্বাদের স্পেশাল তন্দুরি চা।' },
+        { itemId: 15, tag: 'চকলেট এডিবল মালাই চা', desc: 'চকলেট এডিবল কাপে মালাই দুধ চা — কাপও খাওয়া যায়!' },
+        { itemId: 10, tag: 'মালাই চা', desc: 'ঘন মালাইয়ের স্তরে ভরা রয়েল স্বাদের দুধ চা।' },
+        { itemId: 16, tag: 'ভ্যানিলা এডিবল মালাই চা', desc: 'ভ্যানিলা ফ্লেভারের এডিবল কাপে মালাই দুধ চা।' }
+      ],
+      energy: [
+        { itemId: 9, tag: 'মাসালা দুধ চা', desc: 'গরম মসলা ও ঘন দুধে ঝটপট এনার্জি বুস্ট।' },
+        { itemId: 7, tag: 'কফি দুধ চা', desc: 'কফি ও দুধ চায়ের কড়া কম্বিনেশনে ক্লান্তি দূর করুন।' },
+        { itemId: 8, tag: 'হরলিক্স দুধ চা', desc: 'হরলিক্স ও ঘন দুধ চায়ের পুষ্টিকর ও গরম কাপ।' },
+        { itemId: 11, tag: 'চকলেট দুধ চা', desc: 'চকলেট দুধ চায়ের রিচ স্বাদে মুড ফুরফুরে করুন।' }
+      ],
+      snacks: [
+        { itemId: 17, tag: 'পোড়া রুটি', desc: 'চুলার আঁচে সেঁকা মুচমুচে গরম পোড়া রুটি, চায়ের সাথে দারুণ মানায়।' },
+        { itemId: 18, tag: 'রেগুলার মালাই রুটি', desc: 'নরম মালাই রুটির সাথে আড্ডা জমে উঠুক।' },
+        { itemId: 19, tag: 'স্পেশাল মালাই রুটি', desc: 'বাড়তি মালাই ও বাদামে ভরপুর স্পেশাল মালাই রুটি।' },
+        { itemId: 20, tag: 'দুধ ডেনিশ', desc: 'নরম ও সুস্বাদু দুধ ডেনিশ, বিকেল ও সন্ধ্যার পারফেক্ট স্ন্যাক্স।' },
+        { itemId: 21, tag: 'স্পেশাল দুধ ডেনিশ', desc: 'প্রিমিয়াম দুধ ডেনিশ — স্টক থাকা সাপেক্ষে।' }
+      ]
+    };
+
+    const SMART_COMBOS = [
+      { id: 'c1', title: 'সিক্কা চা + পোড়া রুটি', teaId: 6, snackId: 17, note: 'বিকাল ও সন্ধ্যার সেরা জুটি' },
+      { id: 'c2', title: 'মালাই চা + দুধ ডেনিশ', teaId: 10, snackId: 20, note: 'ক্লাসিক প্রিমিয়াম পেয়ার' },
+      { id: 'c3', title: 'তন্দুরি চা + রেগুলার মালাই রুটি', teaId: 12, snackId: 18, note: 'স্পেশাল ট্রিট কম্বো' }
+    ];
+
+    const PRIZE_TIER_LOW = [
+      'লেবু চা (৳৩০)',
+      'তেঁতুল চা (৳৩০)',
+      'গ্রিন টি (৳৩০)',
+      'সিক্কা চা / মটকা চা (৳৩০)',
+      'কফি দুধ চা (৳৩০)',
+      'হরলিক্স দুধ চা (৳৩৯)',
+      'মাসালা দুধ চা (৳৩৯)',
+      'মালাই চা (৳৪৯)',
+      'পোড়া রুটি (৳৩৯)'
+    ];
+
+    const PRIZE_TIER_HIGH = [
+      'চকলেট দুধ চা (৳৫৯)',
+      'তন্দুরি চা (৳৫৯)',
+      'রেগুলার এডিবল দুধ চা (৳৫৯)',
+      'রেগুলার এডিবল মাসালা দুধ চা (৳৫৯)',
+      'চকলেট এডিবল মালাই চা (৳৭৯)',
+      'ভ্যানিলা এডিবল মালাই চা (৳৭৯)',
+      'রেগুলার মালাই রুটি (৳৬৯)',
+      'স্পেশাল মালাই রুটি (৳৯৯)',
+      'দুধ ডেনিশ (৳৫৯)'
+    ];
+
+    const WHEEL_SLICES = [
+      { label: 'সিক্কা চা ৳৩০', color: '#DF5614' },
+      { label: 'মালাই চা ৳৪৯', color: '#2D6E35' },
+      { label: 'পোড়া রুটি ৳৩৯', color: '#C68A2B' },
+      { label: 'তন্দুরি ৳৫৯+', color: '#C9480C' },
+      { label: 'মাসালা চা ৳৩৯', color: '#3A8644' },
+      { label: 'লেবু/গ্রিন ৳৩০', color: '#8E2F05' }
+    ];
+
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('cha_sikka_channel') : null;
+
+    // Firebase Realtime Database runtime references and echo-loop guard state
+    let rtdb = null;
+    let rtdbRef = null;
+    let applyingRemoteRtdbUpdate = false;
+    let lastLocalMutationTs = 0;
+
+    let cart = [];
+    let selectedCategory = 'all';
+    let paymentMethod = 'Cash';
+    let soundMuted = false;
+    let activeMood = null;
+    const moodCycleState = {
+      refreshing: { order: [], ptr: 0, lastItemId: null },
+      special: { order: [], ptr: 0, lastItemId: null },
+      energy: { order: [], ptr: 0, lastItemId: null },
+      snacks: { order: [], ptr: 0, lastItemId: null }
+    };
+    let currentMoodSuggestion = null;
+    let isSpinning = false;
+    let wheelAngle = 0;
+    let lastWonPrize = null;
+    let offerDismissedByUser = false;
+
+    // Shared punchy Web Audio output bus with DynamicsCompressor + boost gain
+    let sharedAudioCtx = null;
+    let masterBoostGain = null;
+    let tapComboStreak = 0;
+    let lastTapTime = 0;
+
+    function getBoostedAudioBus() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+
+      if (!masterBoostGain) {
+        const compressor = sharedAudioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-16, sharedAudioCtx.currentTime);
+        compressor.knee.setValueAtTime(18, sharedAudioCtx.currentTime);
+        compressor.ratio.setValueAtTime(6, sharedAudioCtx.currentTime);
+        compressor.attack.setValueAtTime(0.003, sharedAudioCtx.currentTime);
+        compressor.release.setValueAtTime(0.14, sharedAudioCtx.currentTime);
+
+        const makeupGain = sharedAudioCtx.createGain();
+        makeupGain.gain.setValueAtTime(1.65, sharedAudioCtx.currentTime);
+
+        masterBoostGain = sharedAudioCtx.createGain();
+        masterBoostGain.gain.setValueAtTime(2.6, sharedAudioCtx.currentTime);
+
+        compressor.connect(makeupGain);
+        makeupGain.connect(masterBoostGain);
+        masterBoostGain.connect(sharedAudioCtx.destination);
+      }
+
+      return { ctx: sharedAudioCtx, out: masterBoostGain };
+    }
+
+    function toBn(num) {
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(num).replace(/\d/g, d => bnDigits[d]);
+    }
+
+    function playSound(type = 'click') {
+      if (soundMuted) return;
+      try {
+        const bus = getBoostedAudioBus();
+        if (!bus) return;
+        const { ctx, out } = bus;
+        const now = ctx.currentTime;
+
+        // Subtle playful pitch lift on rapid consecutive button taps
+        if (now - lastTapTime < 0.75) {
+          tapComboStreak = Math.min(tapComboStreak + 1, 6);
+        } else {
+          tapComboStreak = 0;
+        }
+        lastTapTime = now;
+        const comboPitchMult = 1 + tapComboStreak * 0.035;
+
+        if (type === 'pop') {
+          // Bouncy cartoon bubble-pop + crisp upper snap
+          const subOsc = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          subOsc.connect(subGain);
+          subGain.connect(out);
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(240 * comboPitchMult, now);
+          subOsc.frequency.exponentialRampToValueAtTime(780 * comboPitchMult, now + 0.085);
+          subOsc.frequency.exponentialRampToValueAtTime(1120 * comboPitchMult, now + 0.14);
+          subGain.gain.setValueAtTime(0.001, now);
+          subGain.gain.linearRampToValueAtTime(0.55, now + 0.012);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          subOsc.start(now);
+          subOsc.stop(now + 0.17);
+
+          const chirpOsc = ctx.createOscillator();
+          const chirpGain = ctx.createGain();
+          chirpOsc.connect(chirpGain);
+          chirpGain.connect(out);
+          chirpOsc.type = 'triangle';
+          chirpOsc.frequency.setValueAtTime(680 * comboPitchMult, now + 0.02);
+          chirpOsc.frequency.exponentialRampToValueAtTime(1480 * comboPitchMult, now + 0.11);
+          chirpGain.gain.setValueAtTime(0.001, now + 0.02);
+          chirpGain.gain.linearRampToValueAtTime(0.38, now + 0.032);
+          chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          chirpOsc.start(now + 0.02);
+          chirpOsc.stop(now + 0.14);
+        } else if (type === 'win') {
+          // Loud, joyful celebratory chime arpeggio with sparkling overtone
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            overtone.connect(gain);
+            gain.connect(out);
+
+            const t = now + idx * 0.075;
+            osc.type = 'triangle';
+            overtone.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            overtone.frequency.setValueAtTime(freq * 2, t);
+
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.46, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+
+            osc.start(t);
+            overtone.start(t);
+            osc.stop(t + 0.36);
+            overtone.stop(t + 0.36);
+          });
+        } else {
+          // Punchy playful boing-tap ("click") with low thump + bouncy spring flick
+          const thumpOsc = ctx.createOscillator();
+          const thumpGain = ctx.createGain();
+          thumpOsc.connect(thumpGain);
+          thumpGain.connect(out);
+          thumpOsc.type = 'sine';
+          thumpOsc.frequency.setValueAtTime(210 * comboPitchMult, now);
+          thumpOsc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+          thumpGain.gain.setValueAtTime(0.001, now);
+          thumpGain.gain.linearRampToValueAtTime(0.55, now + 0.008);
+          thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          thumpOsc.start(now);
+          thumpOsc.stop(now + 0.1);
+
+          const boingOsc = ctx.createOscillator();
+          const boingGain = ctx.createGain();
+          boingOsc.connect(boingGain);
+          boingGain.connect(out);
+          boingOsc.type = 'triangle';
+          boingOsc.frequency.setValueAtTime(320 * comboPitchMult, now + 0.01);
+          boingOsc.frequency.exponentialRampToValueAtTime(640 * comboPitchMult, now + 0.055);
+          boingOsc.frequency.exponentialRampToValueAtTime(430 * comboPitchMult, now + 0.105);
+          boingGain.gain.setValueAtTime(0.001, now + 0.01);
+          boingGain.gain.linearRampToValueAtTime(0.42, now + 0.02);
+          boingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
+          boingOsc.start(now + 0.01);
+          boingOsc.stop(now + 0.125);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundMuted = !soundMuted;
+      document.getElementById('sound-icon').textContent = soundMuted ? '🔇' : '🔊';
+      if (!soundMuted) playSound('pop');
+      showToast(soundMuted ? 'বাটন সাউন্ড মিউট করা হয়েছে' : 'বাটন সাউন্ড চালু করা হয়েছে');
+    }
+
+    function showToast(msg, variant = 'gold') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = variant === 'emerald'
+        ? 'bg-[#2D6E35] border-[#C68A2B] text-[#FAF3E4]'
+        : 'bg-[#FAF3E4] border-[#DF5614] text-[#1E2528]';
+      el.className = `${style} text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-xl border text-center animate-fade-up`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function scrollToEl(id) {
+      playSound('click');
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function shareMenuLink() {
+      playSound('pop');
+      const shareUrl = window.location.href;
+      const shareText = 'চা সিক্কা (Cha Sikka) — নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)। গরম চা ও স্ন্যাক্সের মেনু দেখুন:';
+      if (navigator.share) {
+        navigator.share({ title: 'চা সিক্কা (Cha Sikka)', text: shareText, url: shareUrl }).catch(() => {});
+      } else {
+        copyTextToClipboard(`${shareText} ${shareUrl}`, 'মেনু লিংক কপি হয়েছে!');
+      }
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'emerald');
+      } catch (e) {
+        showToast('কপি করা সম্ভব হয়নি');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== SHARED STATE (cha_sikka_state_v1 + Firebase RTDB) ====================
+    function getSharedState() {
+      try {
+        const raw = localStorage.getItem(SHARED_STATE_KEY);
+        if (!raw) {
+          localStorage.setItem(SHARED_STATE_KEY, JSON.stringify(DEFAULT_SHARED_STATE));
+          return JSON.parse(JSON.stringify(DEFAULT_SHARED_STATE));
+        }
+        const parsed = JSON.parse(raw);
+        const validMenu = (Array.isArray(parsed.menu) && parsed.menu.length > 0 && parsed.menu.every(m => m && m.name && m.category))
+          ? parsed.menu
+          : DEFAULT_MENU;
+
+        return {
+          ...parsed,
+          offerActive: parsed.offerActive !== undefined ? Boolean(parsed.offerActive) : true,
+          offerBadge: parsed.offerBadge || DEFAULT_SHARED_STATE.offerBadge,
+          offerSubtitle: parsed.offerSubtitle || DEFAULT_SHARED_STATE.offerSubtitle,
+          offerTitle: parsed.offerTitle || DEFAULT_SHARED_STATE.offerTitle,
+          offerDesc: parsed.offerDesc || DEFAULT_SHARED_STATE.offerDesc,
+          offerPromo: parsed.offerPromo !== undefined ? parsed.offerPromo : DEFAULT_SHARED_STATE.offerPromo,
+          offerCtaText: parsed.offerCtaText || DEFAULT_SHARED_STATE.offerCtaText,
+          offerTheme: parsed.offerTheme || DEFAULT_SHARED_STATE.offerTheme,
+          offerMode: parsed.offerMode || DEFAULT_SHARED_STATE.offerMode,
+          offerItemId: parsed.offerItemId !== undefined ? parsed.offerItemId : DEFAULT_SHARED_STATE.offerItemId,
+          offerPrice: parsed.offerPrice !== undefined ? Number(parsed.offerPrice) : DEFAULT_SHARED_STATE.offerPrice,
+          offerComboItem1Id: parsed.offerComboItem1Id !== undefined ? parsed.offerComboItem1Id : DEFAULT_SHARED_STATE.offerComboItem1Id,
+          offerComboItem2Id: parsed.offerComboItem2Id !== undefined ? parsed.offerComboItem2Id : DEFAULT_SHARED_STATE.offerComboItem2Id,
+          offerComboPrice: parsed.offerComboPrice !== undefined ? Number(parsed.offerComboPrice) : DEFAULT_SHARED_STATE.offerComboPrice,
+          offerImage: parsed.offerImage || '',
+          stallControl: { ...DEFAULT_SHARED_STATE.stallControl, ...(parsed.stallControl || {}) },
+          menu: validMenu,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          loyalty: (parsed.loyalty && typeof parsed.loyalty === 'object') ? parsed.loyalty : {}
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_SHARED_STATE));
+      }
+    }
+
+    function saveSharedState(nextState) {
+      const mutationTs = Date.now();
+      lastLocalMutationTs = mutationTs;
+      localStorage.setItem(SHARED_STATE_KEY, JSON.stringify(nextState));
+
+      if (!applyingRemoteRtdbUpdate && rtdbRef) {
+        rtdbRef.set({ ...nextState, _updatedAt: mutationTs }).catch(() => {});
+      }
+
+      if (channel && !applyingRemoteRtdbUpdate) {
+        channel.postMessage({ type: 'STATE_SYNC', ts: mutationTs });
+      }
+    }
+
+    function initFirebaseRealtimeSync() {
+      try {
+        if (typeof firebase === 'undefined' || !firebase.apps || !firebase.database) {
+          return;
+        }
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        if (typeof firebase.analytics === 'function') {
+          try { firebase.analytics(app); } catch (analyticsErr) {}
+        }
+        rtdb = firebase.database(app);
+        rtdbRef = rtdb.ref(RTDB_STATE_PATH);
+
+        rtdbRef.on('value', (snapshot) => {
+          const remoteData = snapshot.val();
+          if (!remoteData) {
+            if (rtdbRef && !applyingRemoteRtdbUpdate) {
+              const initialState = getSharedState();
+              rtdbRef.set({ ...initialState, _updatedAt: Date.now() }).catch(() => {});
+            }
+            return;
+          }
+
+          const remoteTs = Number(remoteData._updatedAt || 0);
+          if (remoteTs && remoteTs <= lastLocalMutationTs) {
+            return;
+          }
+
+          applyingRemoteRtdbUpdate = true;
+          try {
+            const { _updatedAt, ...cleanRemoteState } = remoteData;
+            localStorage.setItem(SHARED_STATE_KEY, JSON.stringify(cleanRemoteState));
+            syncAllFromSharedState();
+          } finally {
+            setTimeout(() => {
+              applyingRemoteRtdbUpdate = false;
+            }, 60);
+          }
+        }, () => {});
+      } catch (err) {}
+    }
+
+    // ==================== 75vh VIEWPORT OFFER OVERLAY ====================
+    function computeCurrentOfferDeal(s) {
+      if (s.offerMode === 'combo') {
+        const item1 = s.menu.find(m => m.id === Number(s.offerComboItem1Id)) || s.menu[0];
+        const item2 = s.menu.find(m => m.id === Number(s.offerComboItem2Id)) || s.menu[1] || item1;
+        const origSum = (Number(item1?.price) || 0) + (Number(item2?.price) || 0);
+        const comboPrice = Number(s.offerComboPrice) > 0 ? Number(s.offerComboPrice) : origSum;
+        const saved = Math.max(0, origSum - comboPrice);
+        const isOut = (item1?.badge === 'out_of_stock') || (item2?.badge === 'out_of_stock');
+        return {
+          mode: 'combo',
+          tag: '২-আইটেম কম্বো অফার',
+          title: `${item1 ? item1.name : 'আইটেম ১'} + ${item2 ? item2.name : 'আইটেম ২'}`,
+          originalPrice: origSum,
+          finalPrice: comboPrice,
+          savedAmount: saved,
+          isOutOfStock: isOut,
+          cartId: `offer-combo-${item1?.id || 1}-${item2?.id || 2}-${comboPrice}`,
+          cartName: `কম্বো অফার: ${item1 ? item1.name : ''} + ${item2 ? item2.name : ''}`
+        };
+      }
+
+      const item = s.menu.find(m => m.id === Number(s.offerItemId)) || s.menu.find(m => m.id === 6) || s.menu[0];
+      const origPrice = Number(item?.price) || 0;
+      const discountedPrice = (Number(s.offerPrice) > 0 && Number(s.offerPrice) < origPrice)
+        ? Number(s.offerPrice)
+        : (Number(s.offerPrice) > 0 ? Number(s.offerPrice) : origPrice);
+      const saved = Math.max(0, origPrice - discountedPrice);
+      return {
+        mode: 'discount',
+        tag: saved > 0 ? 'দাম কমানো অফার' : 'বিশেষ অফার',
+        title: item ? item.name : 'সিক্কা চা / মটকা চা',
+        originalPrice: origPrice,
+        finalPrice: discountedPrice,
+        savedAmount: saved,
+        isOutOfStock: item?.badge === 'out_of_stock',
+        cartId: `offer-disc-${item?.id || 6}-${discountedPrice}`,
+        cartName: saved > 0 ? `${item.name} (অফার)` : item.name
+      };
+    }
+
+    function syncOfferOverlay() {
+      const s = getSharedState();
+      const backdrop = document.getElementById('offer-overlay-backdrop');
+      const card = document.getElementById('offer-overlay-card');
+      const reopenPill = document.getElementById('reopen-offer-pill');
+
+      const themeMap = {
+        'forest-gold': 'bg-gradient-to-br from-[#FAF3E4] via-[#F3E7CE] to-[#EAD9B7] border-[#DF5614]',
+        'dark-sikka': 'bg-gradient-to-br from-[#FAF3E4] via-[#EAD9B7] to-[#E1CCA4] border-[#C68A2B]',
+        'emerald-fresh': 'bg-gradient-to-br from-[#FAF3E4] via-[#F3E7CE] to-[#DCEAD8] border-[#2D6E35]'
+      };
+      const themeClass = themeMap[s.offerTheme] || themeMap['forest-gold'];
+      card.className = `w-full max-w-2xl h-[75vh] min-h-[450px] max-h-[700px] rounded-[2rem] p-5 sm:p-7 text-[#1E2528] shadow-2xl border-2 relative overflow-hidden flex flex-col justify-between animate-fade-up ${themeClass}`;
+
+      document.getElementById('offer-ov-badge').textContent = `🔥 ${s.offerBadge || 'আজকের বিশেষ অফার'}`;
+      document.getElementById('offer-ov-subtitle').innerHTML = `<span>☕ ${s.offerSubtitle || 'নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)'}</span>`;
+      document.getElementById('offer-ov-headline').textContent = s.offerTitle || DEFAULT_SHARED_STATE.offerTitle;
+      document.getElementById('offer-ov-desc').textContent = s.offerDesc || DEFAULT_SHARED_STATE.offerDesc;
+      document.getElementById('offer-ov-cta-label').textContent = s.offerCtaText || '+ কার্টে যোগ করুন';
+
+      const promoEl = document.getElementById('offer-ov-promo');
+      if (s.offerPromo && s.offerPromo.trim() !== '') {
+        promoEl.textContent = s.offerPromo;
+        promoEl.classList.remove('hidden');
+      } else {
+        promoEl.classList.add('hidden');
+      }
+
+      const imgWrap = document.getElementById('offer-ov-image-wrap');
+      const imgEl = document.getElementById('offer-ov-image');
+      if (s.offerImage && s.offerImage.trim() !== '') {
+        imgEl.src = s.offerImage;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgWrap.classList.add('hidden');
+      }
+
+      const deal = computeCurrentOfferDeal(s);
+      document.getElementById('offer-ov-deal-tag').textContent = deal.tag;
+      document.getElementById('offer-ov-deal-title').textContent = deal.title;
+      document.getElementById('offer-ov-final-price').textContent = `৳${toBn(deal.finalPrice)}`;
+
+      const origEl = document.getElementById('offer-ov-original-price');
+      const saveEl = document.getElementById('offer-ov-savings-badge');
+      if (deal.savedAmount > 0 && deal.originalPrice > deal.finalPrice) {
+        origEl.textContent = `আগে ৳${toBn(deal.originalPrice)}`;
+        origEl.classList.remove('hidden');
+        saveEl.textContent = `৳${toBn(deal.savedAmount)} সাশ্রয়!`;
+        saveEl.classList.remove('hidden');
+      } else {
+        origEl.classList.add('hidden');
+        saveEl.classList.add('hidden');
+      }
+
+      const addBtn = document.getElementById('offer-ov-add-btn');
+      if (deal.isOutOfStock) {
+        addBtn.disabled = true;
+        document.getElementById('offer-ov-cta-label').textContent = 'স্টক আউট';
+      } else {
+        addBtn.disabled = false;
+      }
+
+      if (!s.offerActive) {
+        backdrop.classList.add('hidden');
+        reopenPill.classList.add('hidden');
+        return;
+      }
+
+      if (offerDismissedByUser) {
+        backdrop.classList.add('hidden');
+        reopenPill.classList.remove('hidden');
+      } else {
+        backdrop.classList.remove('hidden');
+        reopenPill.classList.add('hidden');
+      }
+    }
+
+    function dismissOfferOverlay() {
+      playSound('click');
+      offerDismissedByUser = true;
+      document.getElementById('offer-overlay-backdrop').classList.add('hidden');
+      if (getSharedState().offerActive) {
+        document.getElementById('reopen-offer-pill').classList.remove('hidden');
+      }
+    }
+
+    function reopenOfferOverlay() {
+      playSound('pop');
+      offerDismissedByUser = false;
+      syncOfferOverlay();
+    }
+
+    function claimOfferDeal() {
+      const s = getSharedState();
+      const deal = computeCurrentOfferDeal(s);
+      if (deal.isOutOfStock) {
+        playSound('click');
+        showToast('দুঃখিত, এই অফার আইটেমটি এখন স্টক আউট');
+        return;
+      }
+      addToCart({
+        id: deal.cartId,
+        name: deal.cartName,
+        price: deal.finalPrice
+      });
+      dismissOfferOverlay();
+      openCartModal();
+    }
+
+    // ==================== LIVE OPERATIONAL STATUS (3:00 PM – 12:00 AM) ====================
+    function isShopOpenByClock() {
+      const now = new Date();
+      const totalMins = now.getHours() * 60 + now.getMinutes();
+      return totalMins >= 900;
+    }
+
+    function updateLiveStatusBar() {
+      const s = getSharedState();
+      const mode = (s.stallControl && s.stallControl.mode) || 'auto';
+      const customNote = (s.stallControl && s.stallControl.note) ? s.stallControl.note.trim() : '';
+
+      let isOpen = isShopOpenByClock();
+      if (mode === 'open') isOpen = true;
+      if (mode === 'closed') isOpen = false;
+
+      const bar = document.getElementById('live-status-bar');
+      const dot = document.getElementById('live-status-dot');
+      const text = document.getElementById('live-status-text');
+
+      if (isOpen) {
+        bar.className = 'bg-[#FAF3E4] border-t border-[#C68A2B]/35 text-[#1E2528] px-3.5 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors';
+        dot.className = 'relative w-2.5 h-2.5 rounded-full bg-[#2D6E35] text-[#2D6E35] status-pulse inline-block flex-shrink-0';
+        text.className = 'text-[#2D6E35] font-extrabold';
+        text.textContent = customNote ? `এখন খোলা আছে — ${customNote}` : 'এখন খোলা আছে';
+      } else {
+        bar.className = 'bg-[#EAD9B7] border-t border-rose-700/40 text-[#1E2528] px-3.5 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors';
+        dot.className = 'relative w-2.5 h-2.5 rounded-full bg-rose-700 text-rose-700 inline-block flex-shrink-0';
+        text.className = 'text-rose-800 font-extrabold';
+        text.textContent = customNote ? `এখন বন্ধ — ${customNote}` : 'এখন বন্ধ (খোলা: ৩:০০ PM – ১২:০০ AM)';
+      }
+    }
+
+    // ==================== NON-REPEATING CYCLING MOOD SUGGESTIONS ====================
+    function refillMoodQueue(moodKey) {
+      const pool = MOOD_POOLS[moodKey] || [];
+      const st = moodCycleState[moodKey];
+      const indices = pool.map((_, idx) => idx);
+
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+
+      if (indices.length > 1 && st.lastItemId !== null && pool[indices[0]].itemId === st.lastItemId) {
+        [indices[0], indices[1]] = [indices[1], indices[0]];
+      }
+
+      st.order = indices;
+      st.ptr = 0;
+    }
+
+    function getNextNonRepeatingMoodEntry(moodKey) {
+      const pool = MOOD_POOLS[moodKey] || [];
+      if (pool.length === 0) return null;
+      const st = moodCycleState[moodKey];
+
+      if (!Array.isArray(st.order) || st.ptr >= st.order.length) {
+        refillMoodQueue(moodKey);
+      }
+
+      const poolIdx = st.order[st.ptr];
+      st.ptr += 1;
+      const entry = pool[poolIdx];
+      st.lastItemId = entry.itemId;
+
+      return {
+        entry,
+        stepNumber: st.ptr,
+        totalInCycle: pool.length
+      };
+    }
+
+    function selectMood(moodKey) {
+      playSound('pop');
+      activeMood = moodKey;
+
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.classList.remove('btn-gold');
+        btn.classList.add('btn-forest');
+      });
+      const activeBtn = document.getElementById(`mood-btn-${moodKey}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('btn-forest');
+        activeBtn.classList.add('btn-gold');
+      }
+
+      refillMoodQueue(moodKey);
+      renderNextMoodSuggestion();
+    }
+
+    function cycleMoodNext() {
+      playSound('pop');
+      if (!activeMood) {
+        selectMood('special');
+        return;
+      }
+      renderNextMoodSuggestion();
+    }
+
+    function renderNextMoodSuggestion() {
+      if (!activeMood) return;
+      const next = getNextNonRepeatingMoodEntry(activeMood);
+      if (!next) return;
+
+      const s = getSharedState();
+      const menuItem = s.menu.find(m => m.id === next.entry.itemId);
+      if (!menuItem) return;
+
+      currentMoodSuggestion = {
+        ...menuItem,
+        tag: next.entry.tag,
+        desc: next.entry.desc
+      };
+
+      const moodLabels = {
+        refreshing: '🍋 রিফ্রেশিং',
+        special: '✨ স্পেশাল',
+        energy: '⚡ ক্লান্তি দূর',
+        snacks: '🥐 আড্ডা ও স্ন্যাক্স'
+      };
+
+      document.getElementById('mood-status-pill').textContent = moodLabels[activeMood] || 'সাজেশন';
+      document.getElementById('mood-suggestion-card').classList.remove('hidden');
+      document.getElementById('mood-tag').textContent = next.entry.tag;
+      document.getElementById('mood-index-label').textContent = `অপশন ${toBn(next.stepNumber)} / ${toBn(next.totalInCycle)}`;
+      document.getElementById('mood-title').textContent = menuItem.name;
+      document.getElementById('mood-desc').textContent = next.entry.desc;
+      document.getElementById('mood-price').textContent = `৳${toBn(menuItem.price)}`;
+
+      const isOut = menuItem.badge === 'out_of_stock';
+      document.getElementById('mood-out-badge').classList.toggle('hidden', !isOut);
+
+      const addBtn = document.getElementById('mood-add-cart-btn');
+      addBtn.disabled = isOut;
+      addBtn.innerHTML = isOut
+        ? '<span>স্টক আউট</span>'
+        : `<span>+ কার্টে যোগ করুন (৳${toBn(menuItem.price)})</span>`;
+      addBtn.onclick = () => {
+        if (!isOut) {
+          addToCart({ id: menuItem.id, name: menuItem.name, price: menuItem.price });
+        }
+      };
+    }
+
+    function refreshActiveMoodPriceIfAny() {
+      if (!activeMood || !currentMoodSuggestion) return;
+      const s = getSharedState();
+      const fresh = s.menu.find(m => m.id === currentMoodSuggestion.id);
+      if (!fresh) return;
+      currentMoodSuggestion.price = fresh.price;
+      currentMoodSuggestion.badge = fresh.badge;
+      document.getElementById('mood-price').textContent = `৳${toBn(fresh.price)}`;
+      const isOut = fresh.badge === 'out_of_stock';
+      document.getElementById('mood-out-badge').classList.toggle('hidden', !isOut);
+      const addBtn = document.getElementById('mood-add-cart-btn');
+      addBtn.disabled = isOut;
+      addBtn.innerHTML = isOut
+        ? '<span>স্টক আউট</span>'
+        : `<span>+ কার্টে যোগ করুন (৳${toBn(fresh.price)})</span>`;
+    }
+
+    // ==================== SMART COMBO SUGGESTIONS ====================
+    function renderSmartCombos() {
+      const s = getSharedState();
+      const grid = document.getElementById('smart-combos-grid');
+
+      grid.innerHTML = SMART_COMBOS.map(combo => {
+        const tea = s.menu.find(m => m.id === combo.teaId);
+        const snack = s.menu.find(m => m.id === combo.snackId);
+        const teaPrice = tea ? Number(tea.price) : 0;
+        const snackPrice = snack ? Number(snack.price) : 0;
+        const comboPrice = teaPrice + snackPrice;
+        const isOut = (tea && tea.badge === 'out_of_stock') || (snack && snack.badge === 'out_of_stock');
+
+        return `
+          <div class="rounded-2xl bg-[#EAD9B7] border border-[#C68A2B]/45 p-3 flex flex-col justify-between gap-2.5 shadow-xs">
+            <div>
+              <div class="text-[10px] font-bold text-[#2D6E35]">${combo.note}</div>
+              <div class="text-sm font-extrabold text-[#1E2528] mt-0.5">${combo.title}</div>
+              <div class="text-[11px] text-[#5E4B3A] mt-0.5">
+                ${tea ? tea.name : ''} (৳${toBn(teaPrice)}) + ${snack ? snack.name : ''} (৳${toBn(snackPrice)})
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#C68A2B]/30">
+              <span class="text-base font-extrabold text-[#DF5614]">৳${toBn(comboPrice)}</span>
+              <button onclick="addSmartComboToCart('${combo.id}')" ${isOut ? 'disabled' : ''} class="btn-3d btn-gold px-3 py-1.5 text-xs">
+                <span>${isOut ? 'স্টক আউট' : '+ কম্বো যোগ'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSmartComboToCart(comboId) {
+      const combo = SMART_COMBOS.find(c => c.id === comboId);
+      if (!combo) return;
+      const s = getSharedState();
+      const tea = s.menu.find(m => m.id === combo.teaId);
+      const snack = s.menu.find(m => m.id === combo.snackId);
+      if (!tea || !snack) return;
+      if (tea.badge === 'out_of_stock' || snack.badge === 'out_of_stock') {
+        playSound('click');
+        showToast('এই কম্বোর একটি আইটেম স্টক আউট');
+        return;
+      }
+      addToCart({ id: tea.id, name: tea.name, price: Number(tea.price) }, true);
+      addToCart({ id: snack.id, name: snack.name, price: Number(snack.price) }, false);
+      showToast(`${combo.title} কার্টে যুক্ত হয়েছে!`, 'emerald');
+    }
+
+    // ==================== MENU RENDERING & CATEGORY FILTERING ====================
+    function selectCategory(cat) {
+      playSound('click');
+      selectedCategory = cat || 'all';
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === selectedCategory) {
+          btn.classList.remove('btn-forest');
+          btn.classList.add('btn-gold');
+        } else {
+          btn.classList.remove('btn-gold');
+          btn.classList.add('btn-forest');
+        }
+      });
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const s = getSharedState();
+      const searchInput = document.getElementById('menu-search');
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      const grid = document.getElementById('menu-grid');
+      if (!grid) return;
+
+      const menuList = (Array.isArray(s.menu) && s.menu.length > 0) ? s.menu : DEFAULT_MENU;
+      const activeCat = selectedCategory || 'all';
+
+      const filtered = menuList.filter(item => {
+        const matchCat = activeCat === 'all' || item.category === activeCat;
+        const matchSearch = !q || item.name.toLowerCase().includes(q) || (item.desc && item.desc.toLowerCase().includes(q));
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl bg-[#FAF3E4] border border-[#C68A2B]/45 text-xs font-bold text-[#5E4B3A]">কোনো আইটেম পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isOut = item.badge === 'out_of_stock';
+        const isSpecial = item.badge === 'special';
+        const inCart = cart.find(c => String(c.id) === String(item.id));
+        const qty = inCart ? inCart.qty : 0;
+        const safeName = String(item.name).replace(/'/g, "\\'");
+
+        let badgeHtml = '';
+        if (isOut) {
+          badgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-700 text-white">স্টক আউট</span>`;
+        } else if (isSpecial) {
+          badgeHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4]">★ আজকের স্পেশাল</span>`;
+        }
+
+        return `
+          <div class="card-steam rounded-2xl bg-[#FAF3E4] border ${isSpecial && !isOut ? 'border-[#DF5614]/60' : 'border-[#C68A2B]/45'} p-3.5 shadow-sm flex items-center justify-between gap-3 ${isOut ? 'opacity-70' : ''}">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h4 class="text-base font-extrabold text-[#1E2528]">${item.name}</h4>
+                ${badgeHtml}
+              </div>
+              <p class="text-xs text-[#5E4B3A] leading-relaxed">${item.desc || ''}</p>
+              <div class="text-base font-extrabold text-[#DF5614] pt-0.5">৳${toBn(item.price)}</div>
+            </div>
+
+            <div class="flex items-center justify-end flex-shrink-0">
+              ${isOut
+                ? `<button disabled class="btn-3d btn-forest px-3 py-2 text-xs whitespace-nowrap"><span>স্টক আউট</span></button>`
+                : qty > 0
+                  ? `<div class="flex items-center gap-1.5">
+                      <button onclick="updateCartQty('${item.id}', -1)" class="btn-3d btn-forest w-8 h-8 text-sm">−</button>
+                      <span class="w-5 text-center font-extrabold text-sm text-[#1E2528]">${toBn(qty)}</span>
+                      <button onclick="updateCartQty('${item.id}', 1)" class="btn-3d btn-emerald w-8 h-8 text-sm">+</button>
+                    </div>`
+                  : `<button onclick="addToCart({ id: ${item.id}, name: '${safeName}', price: ${item.price} })" class="btn-3d btn-gold px-3 py-2 text-xs whitespace-nowrap">
+                      <span>+ কার্টে যোগ করুন</span>
+                    </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== CART MANAGEMENT ====================
+    function addToCart(item, silent = false) {
+      if (!silent) playSound('pop');
+      const idx = cart.findIndex(c => String(c.id) === String(item.id));
+      if (idx > -1) {
+        cart[idx].qty += 1;
+      } else {
+        cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
+      }
+      updateCartUI();
+      renderMenu();
+      if (!silent) showToast(`${item.name} কার্টে যুক্ত হয়েছে`);
+    }
+
+    function updateCartQty(id, delta) {
+      playSound('click');
+      const idx = cart.findIndex(c => String(c.id) === String(id));
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateCartUI();
+      renderMenu();
+      renderCartModal();
+    }
+
+    function getCartStats() {
+      let totalQty = 0;
+      let totalAmount = 0;
+      cart.forEach(c => {
+        totalQty += c.qty;
+        totalAmount += c.price * c.qty;
+      });
+      return { totalQty, totalAmount };
+    }
+
+    function updateCartUI() {
+      const { totalQty, totalAmount } = getCartStats();
+      const bar = document.getElementById('floating-cart-bar');
+      if (totalQty > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('cart-count-badge').textContent = toBn(totalQty);
+        document.getElementById('cart-total-badge').textContent = `৳${toBn(totalAmount)}`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openCartModal() {
+      playSound('pop');
+      const savedPhone = localStorage.getItem('cha_sikka_customer_phone') || '';
+      if (savedPhone && !document.getElementById('order-phone').value) {
+        document.getElementById('order-phone').value = savedPhone;
+      }
+      renderCartModal();
+      document.getElementById('cart-modal').classList.remove('hidden');
+    }
+
+    function closeCartModal() {
+      playSound('click');
+      document.getElementById('cart-modal').classList.add('hidden');
+    }
+
+    function renderCartModal() {
+      const { totalAmount } = getCartStats();
+      const list = document.getElementById('cart-items-list');
+      document.getElementById('cart-modal-total').textContent = `৳${toBn(totalAmount)}`;
+
+      const stampNote = document.getElementById('cart-stamp-note');
+      if (totalAmount >= STAMP_THRESHOLD) {
+        stampNote.textContent = '🎉 অর্ডার ৳৫০+ হয়েছে! ঐচ্ছিক মোবাইল নম্বর দিলে ১টি লয়্যালটি স্ট্যাম্প অটো যুক্ত হবে।';
+      } else {
+        const diff = STAMP_THRESHOLD - totalAmount;
+        stampNote.textContent = `আরও ৳${toBn(diff)} যোগ করলে লয়্যালটি স্ট্যাম্পের জন্য উপযুক্ত হবেন।`;
+      }
+
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-[#5E4B3A] font-bold">আপনার কার্ট এখন খালি।</div>`;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-[#EAD9B7] border border-[#C68A2B]/40 px-3 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-[#1E2528] truncate">${item.name}</div>
+            <div class="text-[11px] font-bold text-[#DF5614]">৳${toBn(item.price)} × ${toBn(item.qty)} = ৳${toBn(item.price * item.qty)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button onclick="updateCartQty('${item.id}', -1)" class="btn-3d btn-forest w-7 h-7 text-xs">−</button>
+            <span class="w-4 text-center text-xs font-extrabold">${toBn(item.qty)}</span>
+            <button onclick="updateCartQty('${item.id}', 1)" class="btn-3d btn-emerald w-7 h-7 text-xs">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setPaymentMethod(method) {
+      playSound('click');
+      paymentMethod = method;
+      const cashBtn = document.getElementById('btn-pay-cash');
+      const bkashBtn = document.getElementById('btn-pay-bkash');
+      const panel = document.getElementById('bkash-payment-panel');
+
+      if (method === 'bKash') {
+        bkashBtn.classList.remove('btn-forest');
+        bkashBtn.classList.add('btn-bkash');
+        cashBtn.classList.remove('btn-emerald');
+        cashBtn.classList.add('btn-forest');
+        panel.classList.remove('hidden');
+      } else {
+        cashBtn.classList.remove('btn-forest');
+        cashBtn.classList.add('btn-emerald');
+        bkashBtn.classList.remove('btn-bkash');
+        bkashBtn.classList.add('btn-forest');
+        panel.classList.add('hidden');
+      }
+    }
+
+    function copyBkashNumber() {
+      playSound('pop');
+      copyTextToClipboard(BKASH_NUMBER, `বিকাশ নম্বর ${BKASH_NUMBER} কপি হয়েছে!`);
+    }
+
+    // ==================== বিকাশ BANGLA QR MODAL ====================
+    function openQrModal() {
+      playSound('pop');
+      drawFallbackBkashQr();
+      document.getElementById('bkash-qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      playSound('click');
+      document.getElementById('bkash-qr-modal').classList.add('hidden');
+    }
+
+    function drawFallbackBkashQr() {
+      const canvas = document.getElementById('bkash-qr-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = 210;
+      const modules = 25;
+      const cell = size / modules;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+
+      function drawFinder(ox, oy) {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+      }
+
+      drawFinder(0, 0);
+      drawFinder(modules - 7, 0);
+      drawFinder(0, modules - 7);
+
+      let seed = 1624255960;
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= modules - 8;
+          const inBottomLeft = r >= modules - 8 && c < 8;
+          const inCenter = r >= 9 && r <= 15 && c >= 9 && c <= 15;
+          if (inTopLeft || inTopRight || inBottomLeft || inCenter) continue;
+
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          if ((seed & 3) === 0 || (seed & 7) === 1) {
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(c * cell, r * cell, cell + 0.3, cell + 0.3);
+          }
+        }
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(9 * cell, 9 * cell, 7 * cell, 7 * cell);
+      ctx.fillStyle = '#E2136E';
+      ctx.beginPath();
+      ctx.moveTo(10.2 * cell, 9.8 * cell);
+      ctx.lineTo(13.8 * cell, 11.2 * cell);
+      ctx.lineTo(12.2 * cell, 12.8 * cell);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#B00A53';
+      ctx.beginPath();
+      ctx.moveTo(12.2 * cell, 12.8 * cell);
+      ctx.lineTo(14.8 * cell, 12.5 * cell);
+      ctx.lineTo(12.6 * cell, 15.2 * cell);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // ==================== SUBMIT KITCHEN ORDER (PHONE OPTIONAL) ====================
+    function normalizeBdPhone(raw) {
+      const digits = (raw || '').replace(/\D/g, '');
+      if (digits.startsWith('8801') && digits.length === 13) return '0' + digits.slice(3);
+      return digits;
+    }
+
+    function submitKitchenOrder() {
+      if (cart.length === 0) {
+        playSound('click');
+        showToast('কার্টে অন্তত একটি আইটেম যোগ করুন');
+        return;
+      }
+
+      playSound('win');
+      const { totalAmount } = getCartStats();
+      const spot = document.getElementById('order-spot').value;
+      const name = (document.getElementById('order-name').value || '').trim() || 'সম্মানিত অতিথি';
+      const rawPhone = (document.getElementById('order-phone').value || '').trim();
+      const phone = normalizeBdPhone(rawPhone);
+      const note = (document.getElementById('order-note').value || '').trim();
+      const trxId = (document.getElementById('order-trxid').value || '').trim();
+      const orderId = 'CS-' + String(Date.now()).slice(-5);
+
+      const s = getSharedState();
+      const qualifiesStamp = phone.length >= 10 && totalAmount >= STAMP_THRESHOLD;
+
+      if (phone.length >= 10) {
+        localStorage.setItem('cha_sikka_customer_phone', phone);
+        document.getElementById('loyalty-phone-input').value = phone;
+      }
+
+      const orderRecord = {
+        id: orderId,
+        spot,
+        customerName: name,
+        phone: phone || '',
+        items: cart.map(c => ({ id: c.id, name: c.name, price: c.price, qty: c.qty })),
+        total: totalAmount,
+        paymentMethod,
+        trxId,
+        note,
+        status: 'pending',
+        qualifiesStamp,
+        stampVerified: false,
+        createdAt: new Date().toISOString()
+      };
+
+      s.orders.unshift(orderRecord);
+
+      if (qualifiesStamp) {
+        if (!s.loyalty[phone]) {
+          s.loyalty[phone] = { entries: [] };
+        }
+        s.loyalty[phone].entries.unshift({
+          orderId,
+          amount: totalAmount,
+          verified: false,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      saveSharedState(s);
+
+      const itemLines = cart.map(c => `• ${c.name} × ${c.qty} = ৳${c.price * c.qty}`).join('\n');
+      const waLines = [
+        `☕ *চা সিক্কা (Cha Sikka) — নতুন অর্ডার*`,
+        `অর্ডার আইডি: ${orderId}`,
+        `স্পট: ${spot}`,
+        `কাস্টমার: ${name}`,
+        phone ? `মোবাইল: ${phone}` : `মোবাইল: দেওয়া হয়নি`,
+        `--------------------`,
+        itemLines,
+        `--------------------`,
+        `মোট বিল: ৳${totalAmount}`,
+        `পেমেন্ট: ${paymentMethod}${trxId ? ` (TrxID: ${trxId})` : ''}`,
+        note ? `নোট: ${note}` : '',
+        qualifiesStamp ? `⭐ লয়্যালটি: ৳৫০+ অর্ডার (১টি স্ট্যাম্প অ্যাডমিন কনফার্মেশনের অপেক্ষায়)` : ''
+      ].filter(Boolean).join('\n');
+
+      const waUrl = `https://wa.me/${KITCHEN_WHATSAPP}?text=${encodeURIComponent(waLines)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+      cart = [];
+      updateCartUI();
+      renderMenu();
+      closeCartModal();
+      renderLoyaltyCard();
+      showToast('অর্ডার কিচেন WhatsApp-এ পাঠানো হয়েছে!', 'emerald');
+    }
+
+    // ==================== 10-STAMP LOYALTY CARD & 10TH-STAMP SPIN WHEEL ====================
+    function checkCustomerStamps() {
+      playSound('pop');
+      const phone = normalizeBdPhone(document.getElementById('loyalty-phone-input').value);
+      if (phone.length >= 10) {
+        localStorage.setItem('cha_sikka_customer_phone', phone);
+      }
+      renderLoyaltyCard();
+    }
+
+    function renderLoyaltyCard() {
+      const s = getSharedState();
+      const inputEl = document.getElementById('loyalty-phone-input');
+      const savedPhone = localStorage.getItem('cha_sikka_customer_phone') || '';
+      if (!inputEl.value && savedPhone) {
+        inputEl.value = savedPhone;
+      }
+
+      const phone = normalizeBdPhone(inputEl.value);
+      const record = (phone && s.loyalty[phone]) ? s.loyalty[phone] : { entries: [] };
+      const entries = Array.isArray(record.entries) ? record.entries : [];
+
+      const verifiedCount = entries.filter(e => e.verified).length;
+      const pendingCount = entries.filter(e => !e.verified).length;
+      const progressCount = Math.min(STAMPS_FOR_SPIN, verifiedCount);
+
+      document.getElementById('stamp-count-badge').textContent = `${toBn(progressCount)} / ${toBn(STAMPS_FOR_SPIN)}`;
+      document.getElementById('verified-stamps-label').textContent = `✅ ভেরিফাইড: ${toBn(verifiedCount)}টি`;
+      document.getElementById('pending-stamps-label').textContent = `⏳ অ্যাডমিন কনফার্মেশনের অপেক্ষায়: ${toBn(pendingCount)}টি`;
+
+      const slotsGrid = document.getElementById('stamp-slots-grid');
+      let slotsHtml = '';
+      for (let i = 1; i <= 10; i++) {
+        if (i <= STAMPS_FOR_SPIN) {
+          const filled = i <= verifiedCount;
+          slotsHtml += `
+            <div class="rounded-2xl py-2.5 px-1 text-center border ${filled ? 'bg-[#2D6E35] border-[#C68A2B] text-[#FAF3E4] shadow-sm' : 'bg-[#FAF3E4]/85 border-[#C68A2B]/40 text-[#5E4B3A]'} flex flex-col items-center justify-center gap-0.5">
+              <span class="text-base">${filled ? '☕' : '○'}</span>
+              <span class="text-[10px] font-extrabold">স্ট্যাম্প ${toBn(i)}</span>
+            </div>
+          `;
+        } else {
+          const unlocked = verifiedCount >= STAMPS_FOR_SPIN;
+          slotsHtml += `
+            <div class="rounded-2xl py-2.5 px-1 text-center border-2 ${unlocked ? 'bg-[#DF5614] border-[#8E2F05] text-[#FAF3E4] shadow-md' : 'bg-[#EAD9B7] border-[#DF5614]/50 text-[#DF5614]'} flex flex-col items-center justify-center gap-0.5">
+              <span class="text-base">🎡</span>
+              <span class="text-[10px] font-extrabold">১০ম স্পিন</span>
+            </div>
+          `;
+        }
+      }
+      slotsGrid.innerHTML = slotsHtml;
+
+      const entriesList = document.getElementById('stamp-entries-list');
+      if (entries.length === 0) {
+        entriesList.innerHTML = `<div class="text-[11px] text-[#5E4B3A]">মোবাইল নম্বর দিয়ে আপনার ৳৫০+ অর্ডারের স্ট্যাম্প স্ট্যাটাস দেখুন।</div>`;
+      } else {
+        entriesList.innerHTML = entries.slice(0, 5).map(e => `
+          <div class="flex items-center justify-between rounded-xl bg-[#FAF3E4]/90 border border-[#C68A2B]/35 px-3 py-1.5">
+            <span class="font-bold text-[#1E2528]">অর্ডার ${e.orderId} • ৳${toBn(e.amount)}</span>
+            <span class="font-extrabold ${e.verified ? 'text-[#2D6E35]' : 'text-[#DF5614]'}">
+              ${e.verified ? '✅ ভেরিফাইড' : '⏳ অপেক্ষমাণ'}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      const spinBtn = document.getElementById('unlock-spin-btn');
+      if (verifiedCount >= STAMPS_FOR_SPIN) {
+        spinBtn.disabled = false;
+        spinBtn.innerHTML = '<span>🎡 ১০ নম্বর স্পিন এখনই ঘোরান!</span>';
+      } else {
+        spinBtn.disabled = true;
+        const left = STAMPS_FOR_SPIN - verifiedCount;
+        spinBtn.innerHTML = `<span>🔒 আর ${toBn(left)}টি ভেরিফাইড স্ট্যাম্প প্রয়োজন</span>`;
+      }
+    }
+
+    function openSpinModal() {
+      const s = getSharedState();
+      const phone = normalizeBdPhone(document.getElementById('loyalty-phone-input').value);
+      const entries = (phone && s.loyalty[phone] && Array.isArray(s.loyalty[phone].entries)) ? s.loyalty[phone].entries : [];
+      const verifiedCount = entries.filter(e => e.verified).length;
+      if (verifiedCount < STAMPS_FOR_SPIN) {
+        playSound('click');
+        showToast('১০ নম্বর স্পিন খুলতে ৯টি ভেরিফাইড স্ট্যাম্প প্রয়োজন!');
+        return;
+      }
+
+      playSound('pop');
+      lastWonPrize = null;
+      document.getElementById('spin-winner-box').classList.add('hidden');
+      document.getElementById('spin-trigger-btn').disabled = false;
+      document.getElementById('spin-trigger-btn').classList.remove('hidden');
+      drawSpinWheel(wheelAngle);
+      document.getElementById('spin-wheel-modal').classList.remove('hidden');
+    }
+
+    function closeSpinModal() {
+      playSound('click');
+      document.getElementById('spin-wheel-modal').classList.add('hidden');
+    }
+
+    function drawSpinWheel(angleRad) {
+      const canvas = document.getElementById('spin-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 6;
+      const sliceAngle = (2 * Math.PI) / WHEEL_SLICES.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      WHEEL_SLICES.forEach((slice, i) => {
+        const start = angleRad + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = slice.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#FAF3E4';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FAF3E4';
+        ctx.font = 'bold 11px "Hind Siliguri", sans-serif';
+        ctx.fillText(slice.label, r - 12, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
+      ctx.fillStyle = '#FAF3E4';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#C68A2B';
+      ctx.stroke();
+
+      ctx.fillStyle = '#DF5614';
+      ctx.font = 'bold 10px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('সিক্কা', cx, cy + 3);
+    }
+
+    function runSpinWheel() {
+      if (isSpinning) return;
+      const s = getSharedState();
+      const phone = normalizeBdPhone(document.getElementById('loyalty-phone-input').value);
+      const entries = (phone && s.loyalty[phone] && Array.isArray(s.loyalty[phone].entries)) ? s.loyalty[phone].entries : [];
+      const verifiedEntries = entries.filter(e => e.verified);
+
+      if (verifiedEntries.length < STAMPS_FOR_SPIN) {
+        showToast('পর্যাপ্ত ভেরিফাইড স্ট্যাম্প নেই');
+        return;
+      }
+
+      isSpinning = true;
+      playSound('pop');
+      const triggerBtn = document.getElementById('spin-trigger-btn');
+      triggerBtn.disabled = true;
+
+      // Exact Hidden Odds: 90% ৳21–৳50 non-tea prize, 10% >৳50 non-tea prize (never regular teas)
+      const roll = Math.random();
+      const isHighTier = roll >= 0.90;
+      const prizePool = isHighTier ? PRIZE_TIER_HIGH : PRIZE_TIER_LOW;
+      const chosenPrize = prizePool[Math.floor(Math.random() * prizePool.length)];
+      lastWonPrize = {
+        prize: chosenPrize,
+        tier: isHighTier ? 'মেগা প্রাইজ (৳৫০+)' : 'স্পেশাল গিফট (৳২১–৳৫০)',
+        phone
+      };
+
+      const startAngle = wheelAngle;
+      const extraSpins = (6 + Math.random() * 3) * 2 * Math.PI;
+      const targetAngle = startAngle + extraSpins;
+      const duration = 3400;
+      const startTime = performance.now();
+
+      function animateFrame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        wheelAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawSpinWheel(wheelAngle);
+
+        if (progress < 1) {
+          requestAnimationFrame(animateFrame);
+        } else {
+          isSpinning = false;
+          consumeNineVerifiedStamps(phone);
+          playSound('win');
+          launchConfetti();
+
+          document.getElementById('spin-tier-badge').textContent = `🎉 অভিনন্দন! ${lastWonPrize.tier}`;
+          document.getElementById('spin-winner-name').textContent = lastWonPrize.prize;
+          document.getElementById('spin-winner-box').classList.remove('hidden');
+          triggerBtn.classList.add('hidden');
+          renderLoyaltyCard();
+        }
+      }
+
+      requestAnimationFrame(animateFrame);
+    }
+
+    function consumeNineVerifiedStamps(phone) {
+      const s = getSharedState();
+      if (!phone || !s.loyalty[phone] || !Array.isArray(s.loyalty[phone].entries)) return;
+      let removed = 0;
+      const remaining = [];
+      for (let i = s.loyalty[phone].entries.length - 1; i >= 0; i--) {
+        const item = s.loyalty[phone].entries[i];
+        if (item.verified && removed < STAMPS_FOR_SPIN) {
+          removed += 1;
+        } else {
+          remaining.unshift(item);
+        }
+      }
+      s.loyalty[phone].entries = remaining;
+      saveSharedState(s);
+    }
+
+    function claimWonPrize() {
+      if (!lastWonPrize) return;
+      playSound('pop');
+      const msg = [
+        `🎡 *চা সিক্কা (Cha Sikka) — ১০ নম্বর স্ট্যাম্প স্পিন পুরস্কার*`,
+        `মোবাইল: ${lastWonPrize.phone}`,
+        `বিজয়ী পুরস্কার: ${lastWonPrize.prize}`,
+        `ক্যাটাগরি: ${lastWonPrize.tier}`,
+        `নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)`
+      ].join('\n');
+      window.open(`https://wa.me/${KITCHEN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function launchConfetti() {
+      const colors = ['#DF5614', '#2D6E35', '#C68A2B', '#E2136E', '#1E2528'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.top = `${15 + Math.random() * 25}vh`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.2 + Math.random() * 0.9}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2200);
+      }
+    }
+
+    // ==================== LIVE SYNC ACROSS TABS ====================
+    function syncAllFromSharedState() {
+      syncOfferOverlay();
+      updateLiveStatusBar();
+      renderSmartCombos();
+      renderMenu();
+      refreshActiveMoodPriceIfAny();
+      renderLoyaltyCard();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SHARED_STATE_KEY && !applyingRemoteRtdbUpdate) {
+        applyingRemoteRtdbUpdate = true;
+        try {
+          syncAllFromSharedState();
+        } finally {
+          setTimeout(() => { applyingRemoteRtdbUpdate = false; }, 40);
+        }
+      }
+    });
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === 'STATE_SYNC' && !applyingRemoteRtdbUpdate) {
+          applyingRemoteRtdbUpdate = true;
+          try {
+            syncAllFromSharedState();
+          } finally {
+            setTimeout(() => { applyingRemoteRtdbUpdate = false; }, 40);
+          }
+        }
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      selectCategory('all');
+      syncAllFromSharedState();
+      drawSpinWheel(0);
+      initFirebaseRealtimeSync();
+      setInterval(updateLiveStatusBar, 30000);
+    });
+  </script>
+</body>
+</html>
