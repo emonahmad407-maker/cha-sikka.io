@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>চা সিক্কা (Cha Sikka) — অ্যাডমিন কন্ট্রোল ড্যাশবোর্ড</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDK v10.x for Realtime Database live sync + optional Analytics -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <style>
+    :root {
+      --bg-cream: #F3E7CE;
+      --bg-card: #FAF3E4;
+      --bg-sand: #EAD9B7;
+      --accent-orange: #DF5614;
+      --accent-orange-deep: #C9480C;
+      --accent-gold: #C68A2B;
+      --accent-green: #2D6E35;
+      --ink-primary: #1E2528;
+      --ink-secondary: #5E4B3A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-primary);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(223, 86, 20, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 92%, rgba(45, 110, 53, 0.07) 0%, transparent 45%);
+      overflow-x: hidden;
+    }
+
+    .tabular-nums-bn {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .admin-card {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(198, 138, 43, 0.44);
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 24px -12px rgba(30, 37, 40, 0.14), 0 1px 0 rgba(255, 255, 255, 0.72) inset;
+    }
+
+    .sub-surface {
+      background-color: var(--bg-sand);
+      border: 1px solid rgba(198, 138, 43, 0.36);
+      border-radius: 1.15rem;
+    }
+
+    .admin-input {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid rgba(198, 138, 43, 0.5);
+      border-radius: 0.85rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .admin-input:focus {
+      outline: none;
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(223, 86, 20, 0.14);
+    }
+
+    /* Tactile 3D Buttons */
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-weight: 700;
+      border-radius: 0.9rem;
+      transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+      transform: translateY(0);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #EB6420 0%, #DF5614 100%);
+      color: #FAF3E4;
+      border: 1px solid #C9480C;
+      border-bottom: 3px solid #963408;
+      box-shadow: 0 4px 12px rgba(223, 86, 20, 0.22);
+    }
+    .btn-orange:active:not(:disabled) {
+      border-bottom-width: 1px;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #3A8644 0%, #2D6E35 100%);
+      color: #FAF3E4;
+      border: 1px solid #225629;
+      border-bottom: 3px solid #163B1C;
+      box-shadow: 0 4px 12px rgba(45, 110, 53, 0.2);
+    }
+    .btn-green:active:not(:disabled) {
+      border-bottom-width: 1px;
+    }
+
+    .btn-sand {
+      background: linear-gradient(180deg, #FAF3E4 0%, #EAD9B7 100%);
+      color: #1E2528;
+      border: 1px solid rgba(198, 138, 43, 0.55);
+      border-bottom: 3px solid rgba(198, 138, 43, 0.75);
+      box-shadow: 0 2px 6px rgba(30, 37, 40, 0.08);
+    }
+    .btn-sand:active:not(:disabled) {
+      border-bottom-width: 1px;
+    }
+
+    .btn-bkash {
+      background: linear-gradient(180deg, #F71F81 0%, #E2136E 100%);
+      color: #FFFFFF;
+      border: 1px solid #B00A53;
+      border-bottom: 3px solid #780438;
+      box-shadow: 0 4px 12px rgba(226, 19, 110, 0.22);
+    }
+    .btn-bkash:active:not(:disabled) {
+      border-bottom-width: 1px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== MANDATORY PIN LOCK SCREEN (ALWAYS LOCKED ON LOAD/REFRESH) ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-[70] bg-[#1E2528]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm admin-card border-2 border-[#C68A2B]/65 p-5 sm:p-6 space-y-4 text-center animate-fade-up">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#EAD9B7] border-2 border-[#DF5614]/55 flex items-center justify-center text-2xl shadow-xs">
+        ☕
+      </div>
+      <div>
+        <span class="inline-block px-3 py-0.5 rounded-full bg-[#DF5614]/15 text-[#DF5614] text-[11px] font-extrabold">চা সিক্কা ড্যাশবোর্ড লক</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-[#1E2528] mt-1">অ্যাডমিন কন্ট্রোল প্যানেল</h1>
+        <p class="text-xs text-[#5E4B3A] mt-0.5">নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)</p>
+      </div>
+
+      <!-- Staff vs Owner / PIN Role Selector -->
+      <div class="grid grid-cols-2 gap-1.5 sub-surface p-1 text-xs">
+        <button type="button" id="role-tab-staff" onclick="selectLoginRole('staff')" class="py-2 px-2.5 rounded-xl font-extrabold bg-[#DF5614] text-[#FAF3E4] shadow-xs transition-all">
+          👷 স্টাফ লগইন
+        </button>
+        <button type="button" id="role-tab-owner" onclick="selectLoginRole('owner')" class="py-2 px-2.5 rounded-xl font-extrabold text-[#5E4B3A] transition-all">
+          👑 ওনার / পিন
+        </button>
+      </div>
+
+      <!-- Required Staff Name Input + Quick Staff Chips -->
+      <div id="staff-name-row" class="text-left space-y-1.5 sub-surface p-3">
+        <label for="login-staff-name" class="block text-xs font-extrabold text-[#1E2528]">
+          স্টাফের নাম <span class="text-rose-700">* (নিজস্ব পাসওয়ার্ড/পিন দিন)</span>
+        </label>
+        <input id="login-staff-name" list="staff-name-suggestions" type="text" required placeholder="যেমন: নাদিম, মাজহার বা আপনার নাম" oninput="hidePinError()" class="w-full px-3 py-2 admin-input text-xs font-bold" />
+        <datalist id="staff-name-suggestions"></datalist>
+        <div id="staff-quick-chips" class="flex flex-wrap gap-1 pt-0.5"></div>
+      </div>
+
+      <!-- PIN Dots Display -->
+      <div class="flex items-center justify-center gap-3 py-0.5" id="pin-dots">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-[#C68A2B] bg-transparent transition-all"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-[#C68A2B] bg-transparent transition-all"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-[#C68A2B] bg-transparent transition-all"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-[#C68A2B] bg-transparent transition-all"></span>
+      </div>
+      <p id="pin-error-msg" class="text-xs font-bold text-rose-700 hidden">ভুল পাসওয়ার্ড/পিন! আবার চেষ্টা করুন</p>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="pressPinDigit('1')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">১</button>
+        <button type="button" onclick="pressPinDigit('2')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">২</button>
+        <button type="button" onclick="pressPinDigit('3')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৩</button>
+        <button type="button" onclick="pressPinDigit('4')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৪</button>
+        <button type="button" onclick="pressPinDigit('5')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৫</button>
+        <button type="button" onclick="pressPinDigit('6')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৬</button>
+        <button type="button" onclick="pressPinDigit('7')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৭</button>
+        <button type="button" onclick="pressPinDigit('8')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৮</button>
+        <button type="button" onclick="pressPinDigit('9')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">৯</button>
+        <button type="button" onclick="clearPinInput()" class="btn-3d btn-sand py-3 text-xs text-rose-700">মুছুন</button>
+        <button type="button" onclick="pressPinDigit('0')" class="btn-3d btn-sand py-3 text-base tabular-nums-bn">০</button>
+        <button type="button" onclick="verifyPinUnlock()" class="btn-3d btn-orange py-3 text-xs sm:text-sm">প্রবেশ →</button>
+      </div>
+
+      <p id="pin-hint-text" class="text-[11px] text-[#5E4B3A] leading-relaxed">
+        প্রতিটি স্টাফের আলাদা পাসওয়ার্ড/পিন রয়েছে (যেমন: নাদিম, মাজহার) • ওনার পিন দিয়ে লগইন ও সারাদিনের হিস্টরি দেখা যায়।
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== TOP STICKY HEADER & THREE-DOT (⋮) MENU ==================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#F3E7CE]/95 border-b border-[#C68A2B]/45 shadow-xs">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand & Panel Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF3E4] border border-[#C68A2B]/55 flex items-center justify-center text-xl shadow-xs flex-shrink-0">
+          ☕
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-[#1E2528] leading-tight truncate">চা সিক্কা — অ্যাডমিন</h1>
+            <span id="active-role-badge" class="px-2 py-0.5 rounded-full bg-[#EAD9B7] text-[#1E2528] border border-[#C68A2B]/50 text-[10px] font-extrabold">🔒 লকড</span>
+            <span id="sync-indicator" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2D6E35]/12 text-[#2D6E35] border border-[#2D6E35]/30 text-[10px] font-extrabold">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-[#2D6E35] animate-pulse"></span>
+              <span id="sync-label">RTDB সিঙ্ক</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-[#5E4B3A] truncate">নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে) • ৩:০০ PM – ১২:০০ AM</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Customer App Link, Lock & Three-Dot (⋮) Navigation Menu -->
+      <div class="relative flex items-center gap-1.5 flex-shrink-0">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn-3d btn-sand px-2.5 py-2 text-xs whitespace-nowrap">
+          <span>↗ অ্যাপ</span>
+        </a>
+
+        <button type="button" onclick="openPinLockScreen()" class="btn-3d btn-sand px-2.5 py-2 text-xs whitespace-nowrap" title="লক করুন / রোল পরিবর্তন">
+          <span>🔒 লক</span>
+        </button>
+
+        <button type="button" id="three-dot-btn" onclick="toggleThreeDotMenu(event)" aria-label="দ্রুত নেভিগেশন মেনু" aria-expanded="false" class="btn-3d btn-orange w-9 h-9 text-base font-extrabold">
+          <span>⋮</span>
+        </button>
+
+        <!-- Three-Dot Dropdown Menu -->
+        <div id="three-dot-menu" class="hidden absolute right-0 top-11 w-64 admin-card border-2 border-[#C68A2B]/65 p-2 shadow-2xl z-50 space-y-1 animate-fade-up">
+          <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5E4B3A] border-b border-[#C68A2B]/30">
+            দ্রুত সেকশনে যান
+          </div>
+
+          <button type="button" onclick="jumpToSection('live-orders-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>🔔 লাইভ অর্ডার ও সময় আপডেট</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <button type="button" onclick="jumpToSection('walkin-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>🧾 কাউন্টার সেল ও বাল্ক এন্ট্রি</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <button type="button" onclick="jumpToSection('stamp-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>🎟️ স্ট্যাম্প বক্স (১০-স্ট্যাম্প)</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <button type="button" onclick="jumpToSection('stock-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>📦 স্টক লেজার (+ নতুন স্টক যোগ)</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <button type="button" onclick="jumpToSection('offer-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>🎁 অফার স্টুডিও ও 📱 বিকাশ QR</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <button type="button" onclick="jumpToSection('finance-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>📊 আয়, খরচ ও লাভের রিপোর্ট</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <button type="button" onclick="jumpToSection('history-section')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#EAD9B7] text-left text-xs font-bold text-[#1E2528] transition-colors">
+            <span>📜 হিস্ট্রি ও লগ</span>
+            <span class="text-[#DF5614]">→</span>
+          </button>
+
+          <div class="border-t border-[#C68A2B]/35 pt-1.5 flex items-center gap-1.5 px-1">
+            <button type="button" onclick="openChangePinModal()" class="flex-1 btn-3d btn-sand py-2 text-[11px]">🔑 পাসওয়ার্ড ও পিন</button>
+            <button type="button" onclick="openPinLockScreen()" class="flex-1 btn-3d btn-orange py-2 text-[11px]">🔒 লক স্ক্রিন</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DASHBOARD CONTENT (HIDDEN UNTIL PIN UNLOCK) ==================== -->
+  <main id="appShell" class="hidden max-w-4xl mx-auto px-3.5 pt-4 space-y-5">
+
+    <!-- ==================== KPI SUMMARY STRIP & PERIOD REPORTS ==================== -->
+    <section id="finance-section" class="space-y-3.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div class="admin-card p-3.5 sm:p-4">
+          <div class="text-[11px] font-bold text-[#5E4B3A]">আজকের মোট আয়</div>
+          <div id="kpi-today-sales" class="text-xl sm:text-2xl font-extrabold text-[#2D6E35] mt-1 tabular-nums-bn">৳০</div>
+          <div id="kpi-today-orders-count" class="text-[11px] font-semibold text-[#5E4B3A] mt-0.5 tabular-nums-bn">০টি এন্ট্রি</div>
+        </div>
+
+        <div class="admin-card p-3.5 sm:p-4">
+          <div class="text-[11px] font-bold text-[#5E4B3A]">আজকের মোট খরচ</div>
+          <div id="kpi-today-expense" class="text-xl sm:text-2xl font-extrabold text-[#DF5614] mt-1 tabular-nums-bn">৳০</div>
+          <div class="text-[11px] font-semibold text-[#5E4B3A] mt-0.5">কাঁচামাল ও অন্যান্য</div>
+        </div>
+
+        <div class="admin-card p-3.5 sm:p-4">
+          <div class="text-[11px] font-bold text-[#5E4B3A]">আজকের নেট লাভ</div>
+          <div id="kpi-today-profit" class="text-xl sm:text-2xl font-extrabold text-[#1E2528] mt-1 tabular-nums-bn">৳০</div>
+          <div class="text-[11px] font-semibold text-[#2D6E35] mt-0.5">আয় − খরচ</div>
+        </div>
+
+        <div class="admin-card p-3.5 sm:p-4">
+          <div class="text-[11px] font-bold text-[#5E4B3A]">অপেক্ষমাণ স্ট্যাম্প ও পেন্ডিং</div>
+          <div id="kpi-pending-stamps" class="text-xl sm:text-2xl font-extrabold text-[#C9480C] mt-1 tabular-nums-bn">০টি</div>
+          <div id="kpi-pending-orders" class="text-[11px] font-semibold text-[#5E4B3A] mt-0.5 tabular-nums-bn">পেন্ডিং অর্ডার: ০</div>
+        </div>
+      </div>
+
+      <!-- Income, Expense & Profit Report Card -->
+      <div class="admin-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#C68A2B]/30 pb-3">
+          <div>
+            <span class="text-[11px] font-extrabold text-[#DF5614]">হিসাব ও লাভ-ক্ষতি</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">আয়, খরচ ও নেট লাভের রিপোর্ট</h2>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setFinancePeriod('today')" id="period-btn-today" class="btn-3d btn-orange px-3 py-1.5 text-xs">আজ</button>
+            <button type="button" onclick="setFinancePeriod('week')" id="period-btn-week" class="btn-3d btn-sand px-3 py-1.5 text-xs">৭ দিন</button>
+            <button type="button" onclick="setFinancePeriod('month')" id="period-btn-month" class="btn-3d btn-sand px-3 py-1.5 text-xs">৩০ দিন</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+          <div class="sub-surface p-3">
+            <div class="text-[11px] font-bold text-[#5E4B3A]">মোট আয়</div>
+            <div id="rep-income" class="text-base sm:text-xl font-extrabold text-[#2D6E35] mt-0.5 tabular-nums-bn">৳০</div>
+          </div>
+          <div class="sub-surface p-3">
+            <div class="text-[11px] font-bold text-[#5E4B3A]">মোট খরচ</div>
+            <div id="rep-expense" class="text-base sm:text-xl font-extrabold text-[#DF5614] mt-0.5 tabular-nums-bn">৳০</div>
+          </div>
+          <div class="sub-surface p-3">
+            <div class="text-[11px] font-bold text-[#5E4B3A]">নেট লাভ</div>
+            <div id="rep-profit" class="text-base sm:text-xl font-extrabold text-[#1E2528] mt-0.5 tabular-nums-bn">৳০</div>
+          </div>
+        </div>
+
+        <!-- Quick Expense Entry Form -->
+        <div class="sub-surface p-3.5 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#1E2528]">💸 নতুন খরচ যুক্ত করুন</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="expense-title-input" type="text" placeholder="খরচের বিবরণ (যেমন: দুধ, চিনি, কাপ)" class="px-3 py-2 admin-input text-xs font-semibold" />
+            <input id="expense-amount-input" type="number" min="1" placeholder="টাকার পরিমাণ (৳)" class="px-3 py-2 admin-input text-xs font-bold tabular-nums-bn" />
+            <button type="button" onclick="addExpenseRecord()" class="btn-3d btn-orange py-2 px-3 text-xs">
+              <span>+ খরচ সেভ করুন</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LIVE CUSTOMER ORDERS & ETA NOTIFICATION CONTROLS ==================== -->
+    <section id="live-orders-section" class="admin-card p-4 sm:p-5 space-y-3.5 border-2 border-[#2D6E35]/45">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C68A2B]/30 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold text-[#2D6E35]">🔔 রিয়েল-টাইম কাস্টমার অর্ডার কিউ</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">অর্ডার কনফার্ম, কাজ চলমান ও সময় (৫/১০ মিনিট) পাঠান</h2>
+        </div>
+        <span id="live-queue-count-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#DF5614] text-[#FAF3E4] w-fit tabular-nums-bn">
+          চলমান: ০টি
+        </span>
+      </div>
+
+      <p class="text-[11px] text-[#5E4B3A] font-semibold">
+        নিচের বাটনে ক্লিক করলে কাস্টমারের ফোনে সাথে সাথে নোটিফিকেশন ও লাইভ আপডেট চলে যাবে (কনফার্ম, কাজ চলমান, ৫ মিনিট লাগবে, ১০ মিনিট লাগবে)।
+      </p>
+
+      <div id="live-customer-orders-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== COUNTER / WALK-IN SALE & END-OF-DAY BULK ENTRY ==================== -->
+    <section id="walkin-section" class="admin-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C68A2B]/30 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold text-[#DF5614]">কাউন্টার ও দিনশেষে হিসাব</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">ওয়াক-ইন সেল ও পুরো দিনের একসাথে আয় এন্ট্রি</h2>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#2D6E35]/12 text-[#2D6E35] border border-[#2D6E35]/30 w-fit">
+          মেনুর আসল দাম অনুযায়ী
+        </span>
+      </div>
+
+      <!-- End-of-Day Bulk Sale Form -->
+      <div class="sub-surface p-3.5 sm:p-4 space-y-3 border border-[#C68A2B]/45">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4] text-[10px] font-extrabold">⚡ একসাথে দিনের সেল</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#1E2528] mt-1">পুরো দিনের মোট বিক্রি একসাথে তুলুন</h3>
+          </div>
+          <span class="text-[11px] font-semibold text-[#5E4B3A]">ক্যাশ ও বিকাশ আলাদা বা একসাথে</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1E2528] mb-1">তারিখ</label>
+            <input id="bulk-sale-date" type="date" onchange="updateBulkSalePreview()" class="w-full px-3 py-2 admin-input font-bold tabular-nums-bn" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#1E2528] mb-1">ক্যাশ সেল (৳)</label>
+            <input id="bulk-cash-input" type="number" min="0" step="1" oninput="updateBulkSalePreview()" placeholder="যেমন: ২৫০০" class="w-full px-3 py-2 admin-input font-extrabold tabular-nums-bn" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#1E2528] mb-1">বিকাশ সেল (৳)</label>
+            <input id="bulk-bkash-input" type="number" min="0" step="1" oninput="updateBulkSalePreview()" placeholder="যেমন: ৮৫০" class="w-full px-3 py-2 admin-input font-extrabold tabular-nums-bn" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#1E2528] mb-1">নোট (ঐচ্ছিক)</label>
+            <input id="bulk-note-input" type="text" placeholder="যেমন: রাত ১২টার ক্লোজিং" class="w-full px-3 py-2 admin-input font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-[#C68A2B]/30">
+          <div class="text-xs font-bold text-[#1E2528] tabular-nums-bn">
+            মোট দিনের আয়: <span id="bulk-sale-total-preview" class="text-base sm:text-lg font-extrabold text-[#2D6E35]">৳০</span>
+            <span id="bulk-sale-breakdown-preview" class="text-[11px] text-[#5E4B3A] ml-1">(ক্যাশ ৳০ + বিকাশ ৳০)</span>
+          </div>
+          <button type="button" onclick="recordBulkDaySale()" class="btn-3d btn-green px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap">
+            <span>✓ পুরো দিনের সেল সেভ করুন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single-Item Counter POS Grid -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-[#1E2528]">☕ আলাদা আইটেম কাউন্টার বিক্রি</h3>
+          <span class="text-[11px] text-[#5E4B3A]">ক্লিক করে সংখ্যা বাড়ান</span>
+        </div>
+
+        <div id="walkin-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+
+        <div class="sub-surface p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-extrabold text-[#1E2528] tabular-nums-bn">নির্বাচিত মোট: <span id="walkin-total-amount" class="text-base text-[#DF5614]">৳০</span></span>
+            <select id="walkin-payment" class="px-2.5 py-1.5 admin-input text-xs font-bold">
+              <option value="Cash">💵 Cash</option>
+              <option value="bKash">📱 bKash</option>
+            </select>
+            <input id="walkin-phone" type="tel" placeholder="মোবাইল (ঐচ্ছিক, ৳৫০+ স্ট্যাম্প)" class="px-2.5 py-1.5 admin-input text-xs font-semibold w-44" />
+          </div>
+          <button type="button" onclick="submitWalkinSale()" class="btn-3d btn-orange px-4 py-2 text-xs whitespace-nowrap">
+            <span>+ কাউন্টার সেল রেকর্ড</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAMP BOX & 10-STAMP LOYALTY CONTROL ==================== -->
+    <section id="stamp-section" class="admin-card p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[#C68A2B]/30 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold text-[#DF5614]">লয়্যালটি ও স্ট্যাম্প</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">স্ট্যাম্প বক্স (৯টি স্ট্যাম্প → ১০ নম্বর স্পিন)</h2>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAD9B7] text-[#1E2528] border border-[#C68A2B]/40">
+          ৳৫০+ অর্ডার
+        </span>
+      </div>
+
+      <!-- Manual Stamp Grant / Lookup -->
+      <div class="sub-surface p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs">
+        <input id="admin-stamp-phone" type="tel" placeholder="কাস্টমার মোবাইল নম্বর (01XXXXXXXXX)" class="flex-1 px-3 py-2 admin-input font-bold" />
+        <input id="admin-stamp-amount" type="number" min="50" placeholder="অর্ডার টাকা (৳৫০+)" class="w-full sm:w-36 px-3 py-2 admin-input font-bold tabular-nums-bn" />
+        <button type="button" onclick="addManualVerifiedStamp()" class="btn-3d btn-green px-3.5 py-2 text-xs whitespace-nowrap">
+          <span>+ ভেরিফাইড স্ট্যাম্প দিন</span>
+        </button>
+      </div>
+
+      <div id="stamp-box-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== STOCK LEDGER (চিনি, দুধ, কাপ + যেকোনো নতুন স্টক আইটেম যোগ) ==================== -->
+    <section id="stock-section" class="admin-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C68A2B]/30 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold text-[#DF5614]">ইনভেন্টরি ও মেনু</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">স্টক লেজার (চিনি, দুধ, কাপ ও যেকোনো নতুন স্টক)</h2>
+        </div>
+        <button type="button" onclick="resetMenuToDefaults()" class="btn-3d btn-sand px-3 py-1.5 text-xs w-fit">
+          <span>↺ ডিফল্ট মেনু রিসেট</span>
+        </button>
+      </div>
+
+      <!-- Add Any Custom Stock Item Form -->
+      <div class="sub-surface p-3.5 sm:p-4 space-y-3 border border-[#C68A2B]/45">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-[#2D6E35] text-[#FAF3E4] text-[10px] font-extrabold">🥛 কাঁচামাল ও কাস্টম স্টক</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#1E2528] mt-1">যেকোনো নতুন স্টক আইটেম যোগ করুন ও স্টক নিয়ন্ত্রণ করুন</h3>
+          </div>
+          <span class="text-[11px] font-semibold text-[#5E4B3A]">যেমন: চা পাতা, হরলিক্স, এলাচ, টিস্যু</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input id="new-stock-name" type="text" placeholder="স্টকের নাম (যেমন: চা পাতা)" class="px-3 py-2 admin-input font-bold" />
+          <input id="new-stock-unit" type="text" placeholder="একক (যেমন: কেজি / পিস / প্যাকেট)" class="px-3 py-2 admin-input font-semibold" />
+          <input id="new-stock-qty" type="number" min="0" step="any" placeholder="পরিমাণ (যেমন: ১০)" class="px-3 py-2 admin-input font-extrabold tabular-nums-bn" />
+          <button type="button" onclick="addCustomStockMaterial()" class="btn-3d btn-orange py-2 px-3 text-xs whitespace-nowrap">
+            <span>+ নতুন স্টক যোগ করুন</span>
+          </button>
+        </div>
+
+        <div id="raw-materials-stock-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"></div>
+      </div>
+
+      <!-- Menu Items Stock, Badge & Price Ledger -->
+      <div id="stock-ledger-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- ==================== bKash QR IMAGE UPLOAD & OFFER STUDIO (3 MODES) ==================== -->
+    <section id="offer-section" class="admin-card p-4 sm:p-5 space-y-5">
+      <!-- Part A: bKash QR Image Upload & Sync -->
+      <div class="sub-surface p-3.5 sm:p-4 space-y-3 border-2 border-[#E2136E]/40">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#E2136E] text-white text-[10px] font-extrabold">📱 বিকাশ QR ছবি সেটআপ</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#1E2528] mt-1">বিকাশ QR পিক আপলোড করুন (কাস্টমার QR বাটনে দেখাবে)</h3>
+          </div>
+          <button type="button" onclick="clearBkashQrImage()" class="btn-3d btn-sand px-3 py-1.5 text-xs text-rose-700 w-fit">
+            <span>✕ QR ছবি মুছুন</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <div class="sm:col-span-8 space-y-2 text-xs">
+            <label class="block font-bold text-[#1E2528]">গ্যালারি থেকে বিকাশ QR কোডের ছবি সিলেক্ট করুন:</label>
+            <input id="bkash-qr-file-input" type="file" accept="image/*" onchange="handleBkashQrFileUpload(event)" class="w-full px-3 py-2 admin-input text-xs font-bold cursor-pointer" />
+            <p class="text-[11px] text-[#5E4B3A]">ছবি সিলেক্ট করার সাথে সাথে অটো অপটিমাইজ হয়ে কাস্টমার অ্যাপের QR মডালে সেভ হয়ে যাবে।</p>
+          </div>
+          <div class="sm:col-span-4 flex justify-center">
+            <div class="w-28 h-28 rounded-2xl bg-white border-2 border-[#E2136E]/45 p-1.5 flex items-center justify-center overflow-hidden shadow-xs">
+              <img id="admin-bkash-qr-preview" src="" alt="QR প্রিভিউ" class="hidden w-full h-full object-contain rounded-lg" />
+              <span id="admin-bkash-qr-placeholder" class="text-[11px] font-bold text-[#5E4B3A] text-center">QR ছবি নেই (ডিফল্ট চালু)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Offer Studio (3 Modes: Text-Only, Image+Text, Price-Cut/Combo) -->
+      <div class="space-y-3.5">
+        <div class="flex items-center justify-between gap-2 border-b border-[#C68A2B]/30 pb-3">
+          <div>
+            <span class="text-[11px] font-extrabold text-[#DF5614]">কাস্টমার ৭৫vh অফার ওভারলে</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">অফার স্টুডিও (শুধু লেখা / ছবি+লেখা / ডিল অফার)</h2>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold">
+            <input id="offer-active-checkbox" type="checkbox" class="w-4 h-4 accent-[#2D6E35]" />
+            <span>অফার চালু</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="sm:col-span-2">
+            <label class="block font-extrabold text-[#DF5614] mb-1">অফারের ধরন নির্বাচন করুন *</label>
+            <select id="offer-mode-select" onchange="toggleOfferModeFields()" class="w-full px-3 py-2.5 admin-input font-extrabold">
+              <option value="text_only">📝 ১. শুধু লেখা দিয়ে অফার (কোনো ছবি বা আইটেম ছাড়া)</option>
+              <option value="image_text">🖼️ ২. নরমাল ছবি ও লেখা দিয়ে অফার (গ্যালারি থেকে ছবি আপলোড)</option>
+              <option value="discount">🏷️ ৩. দাম কমানো অফার (Price Cut ডিল)</option>
+              <option value="combo">☕ ৪. ২-আইটেম কম্বো অফার</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">ব্যাজ টেক্সট</label>
+            <input id="offer-badge-input" type="text" class="w-full px-3 py-2 admin-input font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">প্রোমো নোট (ঐচ্ছিক)</label>
+            <input id="offer-promo-input" type="text" class="w-full px-3 py-2 admin-input font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-1">অফার হেডলাইন / শিরোনাম</label>
+            <input id="offer-title-input" type="text" class="w-full px-3 py-2 admin-input font-extrabold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-1">বিস্তারিত লেখা (Description)</label>
+            <textarea id="offer-desc-input" rows="2" class="w-full px-3 py-2 admin-input font-semibold"></textarea>
+          </div>
+
+          <!-- Image Upload & URL Box (Shown for Image+Text, Discount, Combo; Hidden for Text-Only) -->
+          <div id="offer-image-studio-box" class="sm:col-span-2 sub-surface p-3 space-y-2.5 border border-[#C68A2B]/45">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-[#1E2528]">🖼️ অফারের ছবি দিন (গ্যালারি থেকে বা লিংক)</span>
+              <button type="button" onclick="clearOfferImage()" class="btn-3d btn-sand px-2.5 py-1 text-[11px] text-rose-700">✕ ছবি মুছুন</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold mb-1">মোবাইল গ্যালারি থেকে ছবি আপলোড:</label>
+                <input id="offer-image-file-input" type="file" accept="image/*" onchange="handleOfferImageFileUpload(event)" class="w-full px-2.5 py-1.5 admin-input text-xs font-bold cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">অথবা ছবির URL লিংক:</label>
+                <input id="offer-image-input" type="url" oninput="updateAdminOfferImagePreview()" placeholder="https://..." class="w-full px-3 py-2 admin-input font-semibold" />
+              </div>
+            </div>
+            <div id="admin-offer-img-preview-wrap" class="hidden pt-1">
+              <img id="admin-offer-img-preview" src="" alt="অফার ছবি প্রিভিউ" class="h-28 rounded-xl border border-[#C68A2B]/50 object-contain bg-white p-1" />
+            </div>
+          </div>
+
+          <div id="offer-discount-fields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 sub-surface p-3">
+            <div>
+              <label class="block font-bold mb-1">অফার আইটেম</label>
+              <select id="offer-item-select" class="w-full px-3 py-2 admin-input font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">অফার মূল্য (৳)</label>
+              <input id="offer-price-input" type="number" min="1" class="w-full px-3 py-2 admin-input font-extrabold tabular-nums-bn" />
+            </div>
+          </div>
+
+          <div id="offer-combo-fields" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sub-surface p-3">
+            <div>
+              <label class="block font-bold mb-1">আইটেম ১</label>
+              <select id="offer-combo-item1-select" class="w-full px-2.5 py-2 admin-input font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">আইটেম ২</label>
+              <select id="offer-combo-item2-select" class="w-full px-2.5 py-2 admin-input font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">কম্বো মূল্য (৳)</label>
+              <input id="offer-combo-price-input" type="number" min="1" class="w-full px-3 py-2 admin-input font-extrabold tabular-nums-bn" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="saveOfferSettings()" class="btn-3d btn-green px-5 py-2.5 text-xs sm:text-sm">
+            <span>✓ অফার সেভ ও লাইভ করুন</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OWNER-ONLY STAFF LOGIN TIMES & FULL DAY HISTORY ==================== -->
+    <section id="owner-day-history-section" class="hidden admin-card p-4 sm:p-5 space-y-4 border-2 border-[#2D6E35]/50">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#C68A2B]/35 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#2D6E35] text-[#FAF3E4] text-[10px] font-extrabold">👑 শুধুমাত্র ওনার ভিউ</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528] mt-1">কোন স্টাফ কোন টাইমে ঢুকছে ও সারাদিনের হিস্টরি</h2>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <label for="owner-history-date" class="font-bold text-[#5E4B3A]">তারিখ:</label>
+          <input id="owner-history-date" type="date" onchange="renderOwnerVisibilitySections()" class="px-2.5 py-1.5 admin-input font-bold tabular-nums-bn" />
+        </div>
+      </div>
+
+      <!-- Day Summary Totals for Owner -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+        <div class="sub-surface p-2.5">
+          <div class="text-[10px] font-bold text-[#5E4B3A]">নির্বাচিত দিনের সেল</div>
+          <div id="owner-day-sales" class="text-base font-extrabold text-[#2D6E35] mt-0.5 tabular-nums-bn">৳০</div>
+        </div>
+        <div class="sub-surface p-2.5">
+          <div class="text-[10px] font-bold text-[#5E4B3A]">নির্বাচিত দিনের খরচ</div>
+          <div id="owner-day-expense" class="text-base font-extrabold text-[#DF5614] mt-0.5 tabular-nums-bn">৳০</div>
+        </div>
+        <div class="sub-surface p-2.5">
+          <div class="text-[10px] font-bold text-[#5E4B3A]">নেট ব্যালেন্স</div>
+          <div id="owner-day-net" class="text-base font-extrabold text-[#1E2528] mt-0.5 tabular-nums-bn">৳০</div>
+        </div>
+        <div class="sub-surface p-2.5">
+          <div class="text-[10px] font-bold text-[#5E4B3A]">স্টাফ লগইন সংখ্যা</div>
+          <div id="owner-day-logins-count" class="text-base font-extrabold text-[#C9480C] mt-0.5 tabular-nums-bn">০টি</div>
+        </div>
+      </div>
+
+      <!-- Staff Login Time Log -->
+      <div class="sub-surface p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-extrabold text-[#1E2528]">🕒 স্টাফ লগইন টাইম লগ (কে কখন ঢুকেছে)</h3>
+          <span class="text-[11px] font-bold text-[#5E4B3A]">নাম ও প্রবেশের সময়</span>
+        </div>
+        <div id="owner-staff-login-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5 text-xs"></div>
+      </div>
+
+      <!-- Full Day Chronological History -->
+      <div class="sub-surface p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-extrabold text-[#1E2528]">📋 সারা দিনের সম্পূর্ণ হিস্টরি (সেল, খরচ, স্টক, লগইন)</h3>
+          <span id="owner-full-day-count" class="text-[11px] font-bold text-[#2D6E35] tabular-nums-bn">০টি রেকর্ড</span>
+        </div>
+        <div id="owner-full-day-timeline" class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY & LOGS ==================== -->
+    <section id="history-section" class="admin-card p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C68A2B]/30 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold text-[#DF5614]">রেকর্ড ও লগ</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1E2528]">অর্ডার, খরচ ও স্টক হিস্টরি</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="setHistoryTab('orders')" id="htab-orders" class="btn-3d btn-orange px-3 py-1.5 text-xs">সেল / অর্ডার</button>
+          <button type="button" onclick="setHistoryTab('expenses')" id="htab-expenses" class="btn-3d btn-sand px-3 py-1.5 text-xs">খরচ</button>
+          <button type="button" onclick="setHistoryTab('stock')" id="htab-stock" class="btn-3d btn-sand px-3 py-1.5 text-xs">স্টক লগ</button>
+        </div>
+      </div>
+
+      <div id="history-content-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== OWNER-ONLY PIN & STAFF PASSWORD MANAGER MODAL ==================== -->
+  <div id="change-pin-modal" class="fixed inset-0 z-[75] hidden bg-[#1E2528]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg admin-card border-2 border-[#C68A2B] p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-center justify-between border-b border-[#C68A2B]/35 pb-2.5">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-[#DF5614]/15 text-[#DF5614] text-[10px] font-extrabold">👑 শুধুমাত্র ওনার / পাসওয়ার্ড ম্যানেজার</span>
+          <h3 class="text-base font-extrabold text-[#1E2528] mt-0.5">🔑 ওনার পিন ও স্টাফ পাসওয়ার্ড ম্যানেজার</h3>
+        </div>
+        <button type="button" onclick="closeChangePinModal()" class="btn-3d btn-sand px-2.5 py-1 text-xs">✕</button>
+      </div>
+
+      <!-- Step 1: Owner PIN Verification Gate -->
+      <div id="owner-pin-gate" class="sub-surface p-3.5 space-y-2.5 text-xs">
+        <div class="font-extrabold text-[#1E2528]">🔒 স্টাফ পাসওয়ার্ড ও ওনার পিন দেখতে/বদলাতে ওনার পিন দিন:</div>
+        <p class="text-[11px] text-[#5E4B3A] leading-relaxed">স্টাফ লগইন দিয়ে অন্য স্টাফ বা নিজের পাসওয়ার্ড/পিন দেখা বা বদলানো যাবে না। শুধুমাত্র ওনার পিন যাচাই হলেই সব স্টাফের পাসওয়ার্ড ও ওনার পিন নিয়ন্ত্রণ করা যাবে।</p>
+        <input id="owner-auth-pin-input" type="password" maxlength="8" inputmode="numeric" placeholder="ওনার পিন লিখুন" class="w-full px-3 py-2.5 admin-input text-center text-base tracking-widest font-extrabold" />
+        <p id="owner-gate-error" class="text-[11px] font-bold text-rose-700 hidden">ভুল ওনার পিন! শুধুমাত্র ওনার পিন দিয়ে পাসওয়ার্ড ম্যানেজারে প্রবেশ করা যাবে।</p>
+        <button type="button" onclick="verifyOwnerPinForManager()" class="w-full btn-3d btn-orange py-2.5 text-xs">
+          <span>🔓 ওনার পিন যাচাই করুন</span>
+        </button>
+      </div>
+
+      <!-- Step 2: Unlocked Owner PIN & Per-Staff Password Manager -->
+      <div id="owner-pin-editor" class="hidden space-y-3.5 text-xs">
+        <div class="rounded-xl bg-[#2D6E35]/12 border border-[#2D6E35]/35 p-2.5 flex items-center justify-between">
+          <span class="font-extrabold text-[#2D6E35]">✓ ওনার ভেরিফাইড</span>
+          <span class="text-[11px] font-bold text-[#1E2528]">ওনার পিন ও প্রতিটি স্টাফের পাসওয়ার্ড</span>
+        </div>
+
+        <!-- Owner PIN Change Box -->
+        <div class="sub-surface p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-extrabold text-[#1E2528]">👑 ওনার লগইন পিন</label>
+            <span class="text-[11px] font-extrabold text-[#2D6E35] tabular-nums-bn">বর্তমান: <span id="current-owner-pin-display">9999</span></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="new-owner-pin-input" type="password" maxlength="8" inputmode="numeric" placeholder="নতুন ওনার পিন (৪-৮ সংখ্যা)" class="w-full px-3 py-2 admin-input text-xs font-extrabold tracking-widest" />
+            <input id="confirm-owner-pin-input" type="password" maxlength="8" inputmode="numeric" placeholder="নতুন ওনার পিন নিশ্চিত করুন" class="w-full px-3 py-2 admin-input text-xs font-extrabold tracking-widest" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="saveOwnerPinOnly()" class="btn-3d btn-green px-3.5 py-1.5 text-xs">✓ ওনার পিন সেভ করুন</button>
+          </div>
+        </div>
+
+        <!-- Add New Staff Member Box -->
+        <div class="sub-surface p-3 space-y-2">
+          <div class="font-extrabold text-[#1E2528]">➕ নতুন স্টাফ যুক্ত করুন (আলাদা পাসওয়ার্ডসহ)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="new-staff-member-name" type="text" placeholder="স্টাফের নাম (যেমন: করিম)" class="px-3 py-2 admin-input text-xs font-bold" />
+            <input id="new-staff-member-pass" type="text" maxlength="8" inputmode="numeric" placeholder="পাসওয়ার্ড/পিন (যেমন: 3579)" class="px-3 py-2 admin-input text-xs font-extrabold tabular-nums-bn" />
+            <button type="button" onclick="addNewStaffMember()" class="btn-3d btn-orange px-3 py-2 text-xs whitespace-nowrap">
+              <span>+ স্টাফ যোগ করুন</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Per-Staff Passwords List -->
+        <div class="sub-surface p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-[#1E2528]">👷 স্টাফ তালিকা ও প্রত্যেকের পাসওয়ার্ড/পিন</span>
+            <span id="staff-members-count-badge" class="text-[11px] font-bold text-[#DF5614] tabular-nums-bn">০ জন</span>
+          </div>
+          <div id="staff-credentials-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeChangePinModal()" class="btn-3d btn-sand px-4 py-2 text-xs">সম্পন্ন / বন্ধ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cha_sikka_state_v1';
+    const RTDB_PATH = 'cha_sikka_live_state_v1';
+    const PIN_STORAGE_KEY = 'cha_sikka_admin_pin_v1';
+    const OWNER_PIN_STORAGE_KEY = 'cha_sikka_owner_pin_v1';
+    const DEFAULT_STAFF_PIN = '1234';
+    const DEFAULT_OWNER_PIN = '9999';
+    const DEFAULT_STAFF_ACCOUNTS = [
+      { id: 'staff-nadim', name: 'নাদিম', password: '1234', active: true },
+      { id: 'staff-majhar', name: 'মাজহার', password: '2468', active: true }
+    ];
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('cha_sikka_sync_v1') : null;
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAGq4-TUas3EkWcv0dCdLtt1wZaAJIft3g",
+      authDomain: "cha-sikka-live.firebaseapp.com",
+      databaseURL: "https://cha-sikka-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "cha-sikka-live",
+      storageBucket: "cha-sikka-live.firebasestorage.app",
+      messagingSenderId: "721757206882",
+      appId: "1:721757206882:web:a2df8d01c17260f9c0943b",
+      measurementId: "G-G9EM1M4X1N"
+    };
+
+    const DEFAULT_MENU = [
+      { id: 1, name: 'রেগুলার রং চা', category: 'rong', price: 10, stock: 120, badge: 'none', desc: 'টাটকা চা পাতার কড়া ও ঝরঝরে স্বাদের রং চা।' },
+      { id: 2, name: 'লেবু চা', category: 'rong', price: 30, stock: 80, badge: 'none', desc: 'সতেজ লেবুর রসে রিফ্রেশিং গরম চা।' },
+      { id: 3, name: 'তেঁতুল চা', category: 'rong', price: 30, stock: 70, badge: 'none', desc: 'টক-মিষ্টি দেশি আমেজ ও চায়ের অনন্য মিশেল।' },
+      { id: 4, name: 'গ্রিন টি', category: 'rong', price: 30, stock: 70, badge: 'none', desc: 'হালকা ও ফ্রেশ গ্রিন টি, যাত্রার মাঝে আরামদায়ক।' },
+
+      { id: 5, name: 'রেগুলার দুধ চা', category: 'dudh', price: 20, stock: 150, badge: 'none', desc: 'ঘন দুধ ও চা পাতার চিরচেনা স্বাদের দুধ চা।' },
+      { id: 6, name: 'সিক্কা চা / মটকা চা', category: 'dudh', price: 30, stock: 100, badge: 'special', desc: 'মাটির ভাঁড়/মটকার সুবাসে চা সিক্কার সিগনেচার গরম দুধ চা।' },
+      { id: 7, name: 'কফি দুধ চা', category: 'dudh', price: 30, stock: 75, badge: 'none', desc: 'দুধ চা ও কফির ব্যালান্সড অ্যারোমা।' },
+      { id: 8, name: 'হরলিক্স দুধ চা', category: 'dudh', price: 39, stock: 65, badge: 'none', desc: 'ক্রিমি হরলিক্স ও ঘন দুধ চায়ের রিচ কাপ।' },
+      { id: 9, name: 'মাসালা দুধ চা', category: 'dudh', price: 39, stock: 75, badge: 'none', desc: 'এলাচ, দারুচিনি ও মসলার ঘ্রাণে গরম দুধ চা।' },
+      { id: 10, name: 'মালাই চা', category: 'dudh', price: 49, stock: 60, badge: 'special', desc: 'উপরে ঘন মালাইয়ের স্তরসহ রয়েল দুধ চা।' },
+      { id: 11, name: 'চকলেট দুধ চা', category: 'dudh', price: 59, stock: 55, badge: 'none', desc: 'চকলেটের মিষ্টি ছোঁয়ায় স্পেশাল দুধ চা।' },
+      { id: 12, name: 'তন্দুরি চা', category: 'dudh', price: 59, stock: 55, badge: 'special', desc: 'তপ্ত মাটির কাপে স্মোকি ফ্লেভারের তন্দুরি চা।' },
+
+      { id: 13, name: 'রেগুলার এডিবল দুধ চা', category: 'edible', price: 59, stock: 45, badge: 'none', desc: 'খাওয়ার উপযোগী ক্রিস্পি কাপে পরিবেশিত গরম দুধ চা।' },
+      { id: 14, name: 'রেগুলার এডিবল মাসালা দুধ চা', category: 'edible', price: 59, stock: 45, badge: 'none', desc: 'এডিবল কাপে মসলাদার গরম দুধ চা।' },
+      { id: 15, name: 'চকলেট এডিবল মালাই চা', category: 'edible', price: 79, stock: 40, badge: 'special', desc: 'চকলেট ফ্লেভারের এডিবল কাপে মালাই দুধ চা।' },
+      { id: 16, name: 'ভ্যানিলা এডিবল মালাই চা', category: 'edible', price: 79, stock: 40, badge: 'none', desc: 'ভ্যানিলা ফ্লেভারের এডিবল কাপে মালাই দুধ চা।' },
+
+      { id: 17, name: 'পোড়া রুটি', category: 'snacks', price: 39, stock: 50, badge: 'none', desc: 'চুলার আঁচে সেঁকা মুচমুচে গরম পোড়া রুটি।' },
+      { id: 18, name: 'রেগুলার মালাই রুটি', category: 'snacks', price: 69, stock: 35, badge: 'none', desc: 'নরম রুটির সাথে সুস্বাদু মালাই পরিবেশন।' },
+      { id: 19, name: 'স্পেশাল মালাই রুটি', category: 'snacks', price: 99, stock: 25, badge: 'special', desc: 'বাড়তি মালাই ও বাদামের ছোঁয়ায় স্পেশাল মালাই রুটি।' },
+      { id: 20, name: 'দুধ ডেনিশ', category: 'snacks', price: 59, stock: 30, badge: 'none', desc: 'নরম ও সুস্বাদু দুধ ডেনিশ, চায়ের দারুণ সঙ্গী।' },
+      { id: 21, name: 'স্পেশাল দুধ ডেনিশ', category: 'snacks', price: 79, stock: 0, badge: 'out_of_stock', desc: 'প্রিমিয়াম দুধ ডেনিশ, বিকেল ও সন্ধ্যার আড্ডায় সেরা।' }
+    ];
+
+    const DEFAULT_RAW_MATERIALS = [
+      { id: 'sugar', name: 'চিনি', unit: 'কেজি', stock: 15, step: 1, icon: '🧂', isDefault: true },
+      { id: 'milk', name: 'দুধ', unit: 'লিটার', stock: 25, step: 1, icon: '🥛', isDefault: true },
+      { id: 'cup', name: 'কাপ', unit: 'পিস', stock: 200, step: 10, icon: '🥤', isDefault: true }
+    ];
+
+    const DEFAULT_STATE = {
+      offerActive: true,
+      offerBadge: 'আজকের বিশেষ অফার',
+      offerSubtitle: 'নরসিংদী রেলওয়ে স্টেশন (এক্সিট এর ঠিক ডান পাশে)',
+      offerTitle: 'সিক্কা চা ও স্ন্যাক্স — নরসিংদী রেলওয়ে স্টেশনে!',
+      offerDesc: 'প্রতিদিন দুপুর ৩:০০টা থেকে রাত ১২:০০টা পর্যন্ত গরম সিক্কা চা, তন্দুরি চা, এডিবল কাপ চা ও স্পেশাল মালাই রুটি উপভোগ করুন।',
+      offerPromo: '৳৫০+ অর্ডারে অটো স্ট্যাম্প!',
+      offerCtaText: '+ কার্টে যোগ করুন',
+      offerTheme: 'forest-gold',
+      offerMode: 'discount',
+      offerItemId: 6,
+      offerPrice: 25,
+      offerComboItem1Id: 6,
+      offerComboItem2Id: 17,
+      offerComboPrice: 59,
+      offerImage: '',
+      bkashQrImage: '',
+      stallControl: { mode: 'auto', note: '' },
+      menu: DEFAULT_MENU,
+      orders: [],
+      expenses: [],
+      stockLogs: [],
+      spinLogs: [],
+      staffLoginLogs: [],
+      loyalty: {},
+      rawMaterials: DEFAULT_RAW_MATERIALS,
+      staffAccounts: DEFAULT_STAFF_ACCOUNTS,
+      pins: {
+        staffPin: DEFAULT_STAFF_PIN,
+        ownerPin: DEFAULT_OWNER_PIN
+      }
+    };
+
+    let state = loadState();
+    let isUnlocked = false;
+    let isOwner = false;
+    let activeStaffName = '';
+    let pinBuffer = '';
+    let selectedLoginRole = 'staff';
+    let ownerPinVerifiedInModal = false;
+    let walkinCart = {};
+    let currentFinancePeriod = 'today';
+    let currentHistoryTab = 'orders';
+
+    let rtdb = null;
+    let rtdbRef = null;
+    let rtdbConnected = false;
+    let applyingRemoteRtdbUpdate = false;
+    let lastLocalMutationTs = 0;
+
+    function updateRtdbStatusBadge(statusMode) {
+      const badge = document.getElementById('sync-indicator');
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!badge || !dot || !label) return;
+
+      if (statusMode === 'live') {
+        rtdbConnected = true;
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2D6E35]/15 text-[#2D6E35] border border-[#2D6E35]/35 text-[10px] font-extrabold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#2D6E35] animate-pulse';
+        label.textContent = 'RTDB লাইভ';
+      } else if (statusMode === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C68A2B]/20 text-[#1E2528] border border-[#C68A2B]/50 text-[10px] font-extrabold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#DF5614] animate-ping';
+        label.textContent = 'RTDB সিঙ্ক হচ্ছে';
+      } else {
+        rtdbConnected = false;
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAD9B7] text-[#5E4B3A] border border-[#C68A2B]/45 text-[10px] font-extrabold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#5E4B3A]';
+        label.textContent = 'লোকাল সিঙ্ক';
+      }
+    }
+
+    function normalizeIncomingState(parsed) {
+      const safe = (parsed && typeof parsed === 'object') ? parsed : {};
+      const mergedMenu = DEFAULT_MENU.map(def => {
+        const found = Array.isArray(safe.menu) ? safe.menu.find(m => m && Number(m.id) === Number(def.id)) : null;
+        return found ? { ...def, ...found, price: Number(found.price ?? def.price) } : { ...def };
+      });
+      const fallbackStaffPin = (safe.pins && safe.pins.staffPin) || localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_STAFF_PIN;
+      const rawAccounts = Array.isArray(safe.staffAccounts)
+        ? safe.staffAccounts
+        : (safe.staffAccounts && typeof safe.staffAccounts === 'object' ? Object.values(safe.staffAccounts) : []);
+      const normalizedStaffAccounts = (rawAccounts.length > 0)
+        ? rawAccounts.map((acc, idx) => ({
+            id: (acc && acc.id) || `staff-${idx}-${Date.now()}`,
+            name: String((acc && acc.name) || '').trim(),
+            password: String((acc && acc.password) || fallbackStaffPin).trim(),
+            active: acc && acc.active !== undefined ? Boolean(acc.active) : true
+          })).filter(acc => acc.name.length > 0)
+        : DEFAULT_STAFF_ACCOUNTS.map(a => ({ ...a }));
+
+      const toList = (val) => Array.isArray(val) ? val : (val && typeof val === 'object' ? Object.values(val) : []);
+
+      // Preserve default rawMaterials (চিনি, দুধ, কাপ) PLUS any custom-added raw materials
+      const incomingMaterials = toList(safe.rawMaterials);
+      const mergedDefaults = DEFAULT_RAW_MATERIALS.map(def => {
+        const found = incomingMaterials.find(r => r && r.id === def.id);
+        return found ? { ...def, ...found, stock: Number(found.stock ?? def.stock), isDefault: true } : { ...def };
+      });
+      const customMaterials = incomingMaterials
+        .filter(r => r && !DEFAULT_RAW_MATERIALS.some(def => def.id === r.id))
+        .map(r => ({
+          id: r.id || `mat-${Date.now()}`,
+          name: String(r.name || 'নতুন স্টক').trim(),
+          unit: String(r.unit || 'পিস').trim(),
+          stock: Number(r.stock ?? 0),
+          step: Number(r.step || 1),
+          icon: r.icon || '📦',
+          isDefault: false
+        }));
+
+      return {
+        ...DEFAULT_STATE,
+        ...safe,
+        bkashQrImage: safe.bkashQrImage || '',
+        offerImage: safe.offerImage || '',
+        menu: mergedMenu,
+        orders: toList(safe.orders),
+        expenses: toList(safe.expenses),
+        stockLogs: toList(safe.stockLogs),
+        spinLogs: toList(safe.spinLogs),
+        staffLoginLogs: toList(safe.staffLoginLogs),
+        loyalty: (safe.loyalty && typeof safe.loyalty === 'object') ? safe.loyalty : {},
+        rawMaterials: [...mergedDefaults, ...customMaterials],
+        staffAccounts: normalizedStaffAccounts,
+        pins: {
+          staffPin: normalizedStaffAccounts[0]?.password || fallbackStaffPin,
+          ownerPin: (safe.pins && safe.pins.ownerPin) || localStorage.getItem(OWNER_PIN_STORAGE_KEY) || DEFAULT_OWNER_PIN
+        }
+      };
+    }
+
+    function initFirebaseRealtimeSync() {
+      updateRtdbStatusBadge('syncing');
+      try {
+        if (typeof firebase === 'undefined' || !firebase.apps || !firebase.database) {
+          updateRtdbStatusBadge('local');
+          return;
+        }
+        const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        if (typeof firebase.analytics === 'function') {
+          try { firebase.analytics(fbApp); } catch (analyticsErr) {}
+        }
+        rtdb = firebase.database(fbApp);
+        rtdbRef = rtdb.ref(RTDB_PATH);
+
+        const connectedRef = rtdb.ref('.info/connected');
+        connectedRef.on('value', (snap) => {
+          updateRtdbStatusBadge(snap.val() === true ? 'live' : 'local');
+        });
+
+        rtdbRef.on('value', (snapshot) => {
+          const remoteData = snapshot.val();
+          if (!remoteData) {
+            if (rtdbRef && !applyingRemoteRtdbUpdate) {
+              rtdbRef.set({ ...state, _updatedAt: Date.now() }).catch(() => {});
+            }
+            return;
+          }
+
+          const remoteUpdatedAt = Number(remoteData._updatedAt || 0);
+          if (remoteUpdatedAt && remoteUpdatedAt <= lastLocalMutationTs) {
+            return;
+          }
+
+          applyingRemoteRtdbUpdate = true;
+          try {
+            state = normalizeIncomingState(remoteData);
+            if (state.pins) {
+              if (state.pins.staffPin) localStorage.setItem(PIN_STORAGE_KEY, String(state.pins.staffPin));
+              if (state.pins.ownerPin) localStorage.setItem(OWNER_PIN_STORAGE_KEY, String(state.pins.ownerPin));
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderStaffLoginOptions();
+            if (isUnlocked) {
+              renderAll();
+              if (ownerPinVerifiedInModal) {
+                document.getElementById('current-owner-pin-display').textContent = getSavedOwnerPin();
+                renderStaffCredentialsList();
+              }
+            }
+          } finally {
+            setTimeout(() => {
+              applyingRemoteRtdbUpdate = false;
+            }, 60);
+          }
+        }, (err) => {
+          console.warn('RTDB listener error:', err);
+          updateRtdbStatusBadge('local');
+        });
+      } catch (err) {
+        console.warn('Firebase RTDB init fallback to localStorage:', err);
+        updateRtdbStatusBadge('local');
+      }
+    }
+
+    function toBn(num) {
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(num ?? 0).replace(/\d/g, d => bnDigits[d]);
+    }
+
+    function formatBdt(amount) {
+      return `৳${toBn(Number(amount || 0))}`;
+    }
+
+    function formatTimeBn(isoStr) {
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return '';
+      return dt.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatDateTimeBn(isoStr) {
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return '';
+      return dt.toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-700 text-white border-rose-900'
+        : 'bg-[#2D6E35] text-[#FAF3E4] border-[#C68A2B]';
+      el.className = `${cls} text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-xl border text-center animate-fade-up`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function playClickSound(freq = 560, duration = 0.05) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.start();
+        osc.stop(ctx.currentTime + duration + 0.01);
+      } catch (e) {}
+    }
+
+    // Compress uploaded image via Canvas so it stores smoothly in Firebase RTDB & localStorage
+    function compressUploadedImageFile(file, maxDim = 720, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('No file'));
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return normalizeIncomingState(parsed);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState(broadcast = true) {
+      try {
+        const mutationTs = Date.now();
+        lastLocalMutationTs = mutationTs;
+
+        if (state.pins) {
+          if (state.pins.staffPin) localStorage.setItem(PIN_STORAGE_KEY, String(state.pins.staffPin));
+          if (state.pins.ownerPin) localStorage.setItem(OWNER_PIN_STORAGE_KEY, String(state.pins.ownerPin));
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        if (!applyingRemoteRtdbUpdate && rtdbRef) {
+          updateRtdbStatusBadge('syncing');
+          rtdbRef.set({ ...state, _updatedAt: mutationTs })
+            .then(() => updateRtdbStatusBadge('live'))
+            .catch(() => updateRtdbStatusBadge('local'));
+        }
+
+        if (broadcast && channel && !applyingRemoteRtdbUpdate) {
+          channel.postMessage({ type: 'STATE_SYNC', ts: mutationTs });
+        }
+      } catch (e) {
+        showToast('সেভ করতে সমস্যা হয়েছে!', 'error');
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && (ev.data.type === 'STATE_SYNC' || ev.data.type === 'CHA_SIKKA_STATE_UPDATED')) {
+          if (applyingRemoteRtdbUpdate) return;
+          applyingRemoteRtdbUpdate = true;
+          try {
+            state = loadState();
+            renderStaffLoginOptions();
+            if (isUnlocked) renderAll();
+          } finally {
+            setTimeout(() => { applyingRemoteRtdbUpdate = false; }, 40);
+          }
+        }
+      };
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if ([STORAGE_KEY, PIN_STORAGE_KEY, OWNER_PIN_STORAGE_KEY].includes(ev.key)) {
+        if (applyingRemoteRtdbUpdate) return;
+        applyingRemoteRtdbUpdate = true;
+        try {
+          state = loadState();
+          renderStaffLoginOptions();
+          if (isUnlocked) renderAll();
+        } finally {
+          setTimeout(() => { applyingRemoteRtdbUpdate = false; }, 40);
+        }
+      }
+    });
+
+    // ==================== THREE-DOT (⋮) MENU & SECTION NAVIGATION ====================
+    function toggleThreeDotMenu(e) {
+      if (e) e.stopPropagation();
+      playClickSound(600);
+      const menu = document.getElementById('three-dot-menu');
+      const btn = document.getElementById('three-dot-btn');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function closeThreeDotMenu() {
+      const menu = document.getElementById('three-dot-menu');
+      const btn = document.getElementById('three-dot-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function jumpToSection(sectionId) {
+      playClickSound(640);
+      closeThreeDotMenu();
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('three-dot-menu');
+      const btn = document.getElementById('three-dot-btn');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        closeThreeDotMenu();
+      }
+    });
+
+    // ==================== ROLE-BASED PIN & PER-STAFF PASSWORD AUTHENTICATION ====================
+    function getSavedOwnerPin() {
+      return String((state.pins && state.pins.ownerPin) || localStorage.getItem(OWNER_PIN_STORAGE_KEY) || DEFAULT_OWNER_PIN);
+    }
+
+    function findStaffAccountByName(rawName) {
+      const target = String(rawName || '').trim().toLowerCase();
+      if (!target || !Array.isArray(state.staffAccounts)) return null;
+      return state.staffAccounts.find(acc => String(acc.name || '').trim().toLowerCase() === target) || null;
+    }
+
+    function renderStaffLoginOptions() {
+      const datalist = document.getElementById('staff-name-suggestions');
+      const chipsWrap = document.getElementById('staff-quick-chips');
+      const accounts = Array.isArray(state.staffAccounts) ? state.staffAccounts : [];
+
+      if (datalist) {
+        datalist.innerHTML = accounts
+          .filter(acc => acc.active !== false)
+          .map(acc => `<option value="${acc.name}"></option>`)
+          .join('');
+      }
+
+      if (chipsWrap) {
+        const activeAccounts = accounts.filter(acc => acc.active !== false);
+        chipsWrap.innerHTML = activeAccounts.map(acc => `
+          <button type="button" onclick="quickFillStaffName('${String(acc.name).replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg bg-[#FAF3E4] border border-[#C68A2B]/45 text-[10px] font-bold text-[#1E2528] hover:border-[#DF5614]">
+            ${acc.name}
+          </button>
+        `).join('');
+      }
+    }
+
+    function setDashboardLockedState(locked) {
+      isUnlocked = !locked;
+      const lockScreen = document.getElementById('lockScreen');
+      const appShell = document.getElementById('appShell');
+      if (lockScreen) lockScreen.classList.toggle('hidden', !locked);
+      if (appShell) appShell.classList.toggle('hidden', locked);
+      renderRoleBadge();
+      renderOwnerVisibilitySections();
+    }
+
+    function openPinLockScreen() {
+      playClickSound(380);
+      closeThreeDotMenu();
+      isOwner = false;
+      ownerPinVerifiedInModal = false;
+      pinBuffer = '';
+      updatePinDots();
+      setDashboardLockedState(true);
+      selectLoginRole('staff');
+    }
+
+    function hidePinError() {
+      document.getElementById('pin-error-msg').classList.add('hidden');
+    }
+
+    function quickFillStaffName(name) {
+      playClickSound(580);
+      const inp = document.getElementById('login-staff-name');
+      inp.value = name;
+      hidePinError();
+      inp.focus();
+    }
+
+    function selectLoginRole(role) {
+      playClickSound(540);
+      selectedLoginRole = role === 'owner' ? 'owner' : 'staff';
+      const staffTab = document.getElementById('role-tab-staff');
+      const ownerTab = document.getElementById('role-tab-owner');
+      const staffNameRow = document.getElementById('staff-name-row');
+      const hintEl = document.getElementById('pin-hint-text');
+
+      if (selectedLoginRole === 'owner') {
+        ownerTab.className = 'py-2 px-2.5 rounded-xl font-extrabold bg-[#2D6E35] text-[#FAF3E4] shadow-xs transition-all';
+        staffTab.className = 'py-2 px-2.5 rounded-xl font-extrabold text-[#5E4B3A] transition-all';
+        staffNameRow.classList.add('hidden');
+        hintEl.innerHTML = 'ওনার পিন দিয়ে ঢুকলে <strong class="text-[#2D6E35]">কোন স্টাফ কোন টাইমে ঢুকছে</strong> ও <strong class="text-[#DF5614]">সারাদিনের হিস্টরি</strong> দেখা যাবে।';
+      } else {
+        staffTab.className = 'py-2 px-2.5 rounded-xl font-extrabold bg-[#DF5614] text-[#FAF3E4] shadow-xs transition-all';
+        ownerTab.className = 'py-2 px-2.5 rounded-xl font-extrabold text-[#5E4B3A] transition-all';
+        staffNameRow.classList.remove('hidden');
+        hintEl.innerHTML = 'প্রতিটি স্টাফের আলাদা পাসওয়ার্ড/পিন রয়েছে (যেমন: নাদিম, মাজহার) • ওনার পিন দিয়ে লগইন ও সারাদিনের হিস্টরি দেখা যায়।';
+      }
+
+      pinBuffer = '';
+      updatePinDots();
+      hidePinError();
+      renderStaffLoginOptions();
+    }
+
+    function pressPinDigit(d) {
+      playClickSound(620);
+      hidePinError();
+      if (pinBuffer.length >= 8) return;
+      pinBuffer += d;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        if (selectedLoginRole === 'owner' && pinBuffer === getSavedOwnerPin()) {
+          verifyPinUnlock();
+        } else if (selectedLoginRole === 'staff') {
+          const staffNameVal = (document.getElementById('login-staff-name').value || '').trim();
+          const matchedStaff = findStaffAccountByName(staffNameVal);
+          if (matchedStaff && matchedStaff.active !== false && String(matchedStaff.password) === pinBuffer) {
+            verifyPinUnlock();
+          }
+        }
+      }
+    }
+
+    function clearPinInput() {
+      playClickSound(400);
+      pinBuffer = '';
+      updatePinDots();
+      hidePinError();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots span');
+      dots.forEach((dot, idx) => {
+        if (idx < pinBuffer.length) {
+          dot.classList.remove('bg-transparent');
+          dot.classList.add('bg-[#DF5614]', 'border-[#DF5614]', 'scale-110');
+        } else {
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-[#DF5614]', 'border-[#DF5614]', 'scale-110');
+        }
+      });
+    }
+
+    function recordStaffLoginEvent(staffName, roleType) {
+      const nowIso = new Date().toISOString();
+      const dateStr = nowIso.slice(0, 10);
+      if (!Array.isArray(state.staffLoginLogs)) state.staffLoginLogs = [];
+      state.staffLoginLogs.unshift({
+        id: 'LOG-' + Date.now(),
+        staffName,
+        role: roleType,
+        date: dateStr,
+        loginAt: nowIso
+      });
+      state.staffLoginLogs = state.staffLoginLogs.slice(0, 400);
+      saveState(true);
+    }
+
+    function verifyPinUnlock() {
+      const errEl = document.getElementById('pin-error-msg');
+      const ownerPin = getSavedOwnerPin();
+
+      if (selectedLoginRole === 'owner') {
+        if (pinBuffer === ownerPin) {
+          playClickSound(840, 0.09);
+          isOwner = true;
+          activeStaffName = 'ওনার (Owner)';
+          pinBuffer = '';
+          updatePinDots();
+          recordStaffLoginEvent('ওনার (Owner)', 'owner');
+          setDashboardLockedState(false);
+          renderAll();
+          showToast('👑 ওনার পিনে আনলক হয়েছে — স্টাফ টাইম ও সারাদিনের হিস্টরি চালু!');
+        } else {
+          playClickSound(220, 0.14);
+          errEl.textContent = 'ভুল ওনার পিন! সঠিক ওনার পিন দিন';
+          errEl.classList.remove('hidden');
+          pinBuffer = '';
+          updatePinDots();
+        }
+        return;
+      }
+
+      const staffNameInput = document.getElementById('login-staff-name');
+      const staffName = (staffNameInput.value || '').trim();
+      if (!staffName) {
+        playClickSound(240, 0.12);
+        errEl.textContent = 'আগে স্টাফের নাম লিখুন (যেমন: নাদিম বা মাজহার)!';
+        errEl.classList.remove('hidden');
+        staffNameInput.focus();
+        return;
+      }
+
+      const matchedAccount = findStaffAccountByName(staffName);
+      if (!matchedAccount) {
+        playClickSound(220, 0.14);
+        errEl.textContent = `"${staffName}" নামে কোনো স্টাফ অ্যাকাউন্ট পাওয়া যায়নি! ওনার পিন দিয়ে নাম যুক্ত করুন।`;
+        errEl.classList.remove('hidden');
+        pinBuffer = '';
+        updatePinDots();
+        return;
+      }
+
+      if (matchedAccount.active === false) {
+        playClickSound(220, 0.14);
+        errEl.textContent = `"${matchedAccount.name}" অ্যাকাউন্টটি নিষ্ক্রিয় করা আছে!`;
+        errEl.classList.remove('hidden');
+        pinBuffer = '';
+        updatePinDots();
+        return;
+      }
+
+      if (pinBuffer === String(matchedAccount.password)) {
+        playClickSound(780, 0.08);
+        isOwner = false;
+        activeStaffName = matchedAccount.name;
+        pinBuffer = '';
+        updatePinDots();
+        recordStaffLoginEvent(matchedAccount.name, 'staff');
+        setDashboardLockedState(false);
+        renderAll();
+        showToast(`স্বাগতম ${matchedAccount.name}! ড্যাশবোর্ড আনলক হয়েছে।`);
+      } else {
+        playClickSound(220, 0.14);
+        errEl.textContent = `${matchedAccount.name}-এর পাসওয়ার্ড/পিন মিলছে না! আবার চেষ্টা করুন।`;
+        errEl.classList.remove('hidden');
+        pinBuffer = '';
+        updatePinDots();
+      }
+    }
+
+    function renderRoleBadge() {
+      const badge = document.getElementById('active-role-badge');
+      if (!badge) return;
+      if (!isUnlocked) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-[#EAD9B7] text-[#5E4B3A] border border-[#C68A2B]/50 text-[10px] font-extrabold';
+        badge.textContent = '🔒 লকড';
+      } else if (isOwner) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-[#2D6E35] text-[#FAF3E4] border border-[#C68A2B] text-[10px] font-extrabold';
+        badge.textContent = '👑 ওনার ভিউ';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4] border border-[#C9480C] text-[10px] font-extrabold';
+        badge.textContent = `👷 স্টাফ: ${activeStaffName || 'স্টাফ'}`;
+      }
+    }
+
+    function openChangePinModal() {
+      playClickSound(600);
+      closeThreeDotMenu();
+      ownerPinVerifiedInModal = isOwner;
+      document.getElementById('owner-gate-error').classList.add('hidden');
+      document.getElementById('owner-auth-pin-input').value = '';
+      document.getElementById('new-owner-pin-input').value = '';
+      document.getElementById('confirm-owner-pin-input').value = '';
+      document.getElementById('new-staff-member-name').value = '';
+      document.getElementById('new-staff-member-pass').value = '';
+
+      if (ownerPinVerifiedInModal) {
+        document.getElementById('owner-pin-gate').classList.add('hidden');
+        document.getElementById('owner-pin-editor').classList.remove('hidden');
+        document.getElementById('current-owner-pin-display').textContent = getSavedOwnerPin();
+        renderStaffCredentialsList();
+      } else {
+        document.getElementById('owner-pin-gate').classList.remove('hidden');
+        document.getElementById('owner-pin-editor').classList.add('hidden');
+      }
+      document.getElementById('change-pin-modal').classList.remove('hidden');
+    }
+
+    function closeChangePinModal() {
+      playClickSound(450);
+      ownerPinVerifiedInModal = false;
+      document.getElementById('change-pin-modal').classList.add('hidden');
+    }
+
+    function verifyOwnerPinForManager() {
+      const entered = (document.getElementById('owner-auth-pin-input').value || '').trim();
+      const errEl = document.getElementById('owner-gate-error');
+      if (entered !== getSavedOwnerPin()) {
+        playClickSound(220, 0.14);
+        errEl.classList.remove('hidden');
+        return;
+      }
+      playClickSound(780, 0.08);
+      errEl.classList.add('hidden');
+      ownerPinVerifiedInModal = true;
+      document.getElementById('owner-pin-gate').classList.add('hidden');
+      document.getElementById('owner-pin-editor').classList.remove('hidden');
+      document.getElementById('current-owner-pin-display').textContent = getSavedOwnerPin();
+      renderStaffCredentialsList();
+    }
+
+    function saveOwnerPinOnly() {
+      if (!ownerPinVerifiedInModal) {
+        showToast('আগে ওনার পিন যাচাই করুন!', 'error');
+        return;
+      }
+      const nextOwner = (document.getElementById('new-owner-pin-input').value || '').trim();
+      const confirmOwner = (document.getElementById('confirm-owner-pin-input').value || '').trim();
+
+      if (!/^\d{4,8}$/.test(nextOwner)) {
+        showToast('নতুন ওনার পিন অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে!', 'error');
+        return;
+      }
+      if (nextOwner !== confirmOwner) {
+        showToast('দুইবারের ওনার পিন মিলছে না!', 'error');
+        return;
+      }
+
+      if (!state.pins) state.pins = {};
+      state.pins.ownerPin = nextOwner;
+      saveState(true);
+      playClickSound(820, 0.09);
+      document.getElementById('current-owner-pin-display').textContent = nextOwner;
+      document.getElementById('new-owner-pin-input').value = '';
+      document.getElementById('confirm-owner-pin-input').value = '';
+      showToast('✓ নতুন ওনার পিন সেভ হয়েছে!');
+    }
+
+    function addNewStaffMember() {
+      if (!ownerPinVerifiedInModal) {
+        showToast('শুধুমাত্র ওনার নতুন স্টাফ যোগ করতে পারবেন!', 'error');
+        return;
+      }
+      const name = (document.getElementById('new-staff-member-name').value || '').trim();
+      const pass = (document.getElementById('new-staff-member-pass').value || '').trim();
+
+      if (!name) {
+        showToast('নতুন স্টাফের নাম লিখুন!', 'error');
+        return;
+      }
+      if (!/^\d{4,8}$/.test(pass)) {
+        showToast('স্টাফের পাসওয়ার্ড অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে!', 'error');
+        return;
+      }
+      if (findStaffAccountByName(name)) {
+        showToast('এই নামে ইতিমধ্যে একটি স্টাফ অ্যাকাউন্ট আছে!', 'error');
+        return;
+      }
+
+      if (!Array.isArray(state.staffAccounts)) state.staffAccounts = [];
+      state.staffAccounts.push({
+        id: 'staff-' + Date.now(),
+        name,
+        password: pass,
+        active: true
+      });
+      state.pins.staffPin = state.staffAccounts[0]?.password || DEFAULT_STAFF_PIN;
+      saveState(true);
+      renderStaffLoginOptions();
+      renderStaffCredentialsList();
+      document.getElementById('new-staff-member-name').value = '';
+      document.getElementById('new-staff-member-pass').value = '';
+      playClickSound(800, 0.08);
+      showToast(`✓ স্টাফ "${name}" (পাসওয়ার্ড: ${pass}) যুক্ত হয়েছে!`);
+    }
+
+    function updateStaffMemberPassword(staffId) {
+      if (!ownerPinVerifiedInModal) return;
+      const inp = document.getElementById(`staff-pass-input-${staffId}`);
+      if (!inp) return;
+      const nextPass = (inp.value || '').trim();
+      if (!/^\d{4,8}$/.test(nextPass)) {
+        showToast('পাসওয়ার্ড অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে!', 'error');
+        return;
+      }
+      const acc = (state.staffAccounts || []).find(s => s.id === staffId);
+      if (!acc) return;
+      acc.password = nextPass;
+      state.pins.staffPin = state.staffAccounts[0]?.password || DEFAULT_STAFF_PIN;
+      saveState(true);
+      renderStaffLoginOptions();
+      renderStaffCredentialsList();
+      playClickSound(780, 0.08);
+      showToast(`✓ ${acc.name}-এর নতুন পাসওয়ার্ড (${nextPass}) সেভ হয়েছে!`);
+    }
+
+    function deleteStaffMember(staffId) {
+      if (!ownerPinVerifiedInModal) return;
+      if ((state.staffAccounts || []).length <= 1) {
+        showToast('অন্তত ১টি স্টাফ অ্যাকাউন্ট থাকতে হবে!', 'error');
+        return;
+      }
+      const target = (state.staffAccounts || []).find(s => s.id === staffId);
+      state.staffAccounts = (state.staffAccounts || []).filter(s => s.id !== staffId);
+      state.pins.staffPin = state.staffAccounts[0]?.password || DEFAULT_STAFF_PIN;
+      saveState(true);
+      renderStaffLoginOptions();
+      renderStaffCredentialsList();
+      playClickSound(420, 0.08);
+      showToast(`স্টাফ "${target ? target.name : ''}" মুছে ফেলা হয়েছে`);
+    }
+
+    function renderStaffCredentialsList() {
+      const listEl = document.getElementById('staff-credentials-list');
+      const countEl = document.getElementById('staff-members-count-badge');
+      if (!listEl) return;
+
+      const accounts = Array.isArray(state.staffAccounts) ? state.staffAccounts : [];
+      if (countEl) countEl.textContent = `${toBn(accounts.length)} জন স্টাফ`;
+
+      listEl.innerHTML = accounts.map(acc => `
+        <div class="rounded-xl bg-[#FAF3E4] border border-[#C68A2B]/45 p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-[#1E2528]">👷 ${acc.name}</div>
+            <div class="text-[11px] font-bold text-[#2D6E35] tabular-nums-bn">বর্তমান পাসওয়ার্ড: <span class="px-1.5 py-0.5 rounded bg-[#2D6E35]/12">${acc.password}</span></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="staff-pass-input-${acc.id}" type="text" maxlength="8" inputmode="numeric" value="${acc.password}" class="w-24 px-2.5 py-1.5 admin-input text-xs font-extrabold text-center tabular-nums-bn" />
+            <button type="button" onclick="updateStaffMemberPassword('${acc.id}')" class="btn-3d btn-green px-2.5 py-1.5 text-[11px]">✓ সেভ</button>
+            <button type="button" onclick="deleteStaffMember('${acc.id}')" class="btn-3d btn-sand px-2 py-1.5 text-[11px] text-rose-700" title="স্টাফ মুছুন">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (isUnlocked) return;
+      if (document.activeElement && document.activeElement.id === 'login-staff-name') {
+        if (e.key === 'Enter') verifyPinUnlock();
+        return;
+      }
+      if (e.key >= '0' && e.key <= '9') {
+        pressPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        pinBuffer = pinBuffer.slice(0, -1);
+        updatePinDots();
+      } else if (e.key === 'Enter') {
+        verifyPinUnlock();
+      }
+    });
+
+    // ==================== LIVE CUSTOMER ORDERS & STATUS / ETA CONTROLS ====================
+    function updateCustomerOrderStatus(orderId, nextStatus) {
+      playClickSound(760, 0.08);
+      const order = (state.orders || []).find(o => o && o.id === orderId);
+      if (!order) return;
+
+      order.status = nextStatus;
+      order.statusUpdatedAt = new Date().toISOString();
+      order.handledBy = activeStaffName || (isOwner ? 'ওনার' : 'স্টাফ');
+
+      // If admin confirms order and it qualifies for stamp, auto-verify its loyalty stamp too
+      if (nextStatus === 'confirmed' && order.qualifiesStamp && !order.stampVerified) {
+        order.stampVerified = true;
+        if (order.phone && state.loyalty && state.loyalty[order.phone] && Array.isArray(state.loyalty[order.phone].entries)) {
+          const entry = state.loyalty[order.phone].entries.find(e => e.orderId === order.id);
+          if (entry) entry.verified = true;
+        }
+      }
+
+      saveState(true);
+      renderAll();
+
+      const statusLabels = {
+        confirmed: '✅ অর্ডার কনফার্ম পাঠানো হয়েছে!',
+        preparing: '🔥 কাজ চলমান আপডেট পাঠানো হয়েছে!',
+        eta_5: '⏱️ "৫ মিনিট লাগবে" নোটিফিকেশন পাঠানো হয়েছে!',
+        eta_10: '⏱️ "১০ মিনিট লাগবে" নোটিফিকেশন পাঠানো হয়েছে!',
+        ready: '🎉 "অর্ডার প্রস্তুত" নোটিফিকেশন পাঠানো হয়েছে!',
+        cancelled: '❌ অর্ডার বাতিল করা হয়েছে'
+      };
+      showToast(statusLabels[nextStatus] || 'স্ট্যাটাস আপডেট হয়েছে');
+    }
+
+    function renderLiveCustomerOrders() {
+      const listEl = document.getElementById('live-customer-orders-list');
+      const countBadge = document.getElementById('live-queue-count-badge');
+      if (!listEl) return;
+
+      // Filter online customer orders (exclude counter/bulk entries)
+      const customerOrders = (state.orders || []).filter(o =>
+        o && o.source !== 'counter' && o.source !== 'bulk_day'
+      );
+      const activeOrders = customerOrders.filter(o => o.status !== 'ready' && o.status !== 'cancelled');
+      if (countBadge) {
+        countBadge.textContent = `চলমান: ${toBn(activeOrders.length)}টি`;
+      }
+
+      if (customerOrders.length === 0) {
+        listEl.innerHTML = `<div class="sub-surface p-4 text-center text-xs font-bold text-[#5E4B3A]">এখনো কোনো অনলাইন কাস্টমার অর্ডার আসেনি।</div>`;
+        return;
+      }
+
+      const statusPillMap = {
+        pending: { label: '⏳ নতুন / কনফার্ম বাকি', cls: 'bg-[#DF5614] text-[#FAF3E4]' },
+        confirmed: { label: '✅ অর্ডার কনফার্ম', cls: 'bg-[#2D6E35] text-[#FAF3E4]' },
+        preparing: { label: '🔥 কাজ চলমান', cls: 'bg-[#C9480C] text-[#FAF3E4]' },
+        eta_5: { label: '⏱️ ৫ মিনিট লাগবে', cls: 'bg-[#C68A2B] text-[#1E2528]' },
+        eta_10: { label: '⏱️ ১০ মিনিট লাগবে', cls: 'bg-[#C68A2B] text-[#1E2528]' },
+        ready: { label: '🎉 প্রস্তুত / সম্পন্ন', cls: 'bg-[#2D6E35]/15 text-[#2D6E35] border border-[#2D6E35]/40' },
+        cancelled: { label: '❌ বাতিল', cls: 'bg-rose-700/15 text-rose-800' }
+      };
+
+      listEl.innerHTML = customerOrders.slice(0, 15).map(o => {
+        const st = statusPillMap[o.status || 'pending'] || statusPillMap.pending;
+        const itemsText = Array.isArray(o.items)
+          ? o.items.map(i => `${i.name} ×${toBn(i.qty)}`).join(', ')
+          : '';
+
+        return `
+          <div class="sub-surface p-3.5 space-y-2.5 border ${o.status === 'pending' ? 'border-[#DF5614]' : 'border-[#C68A2B]/45'}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold text-[#1E2528]">#${o.id} • ${o.spot || ''}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${st.cls}">${st.label}</span>
+                  <span class="text-[11px] font-bold text-[#5E4B3A]">${formatTimeBn(o.createdAt)}</span>
+                </div>
+                <div class="text-xs font-extrabold text-[#1E2528] mt-1">${itemsText}</div>
+                <div class="text-[11px] text-[#5E4B3A] mt-0.5">
+                  কাস্টমার: <strong>${o.customerName || 'অতিথি'}</strong> ${o.phone ? `(${o.phone})` : ''} • পেমেন্ট: <strong>${o.paymentMethod || 'Cash'}</strong> ${o.trxId ? `(TrxID: ${o.trxId})` : ''}
+                  ${o.note ? `• নোট: <strong class="text-[#DF5614]">${o.note}</strong>` : ''}
+                </div>
+              </div>
+
+              <div class="text-right">
+                <div class="text-base font-extrabold text-[#2D6E35] tabular-nums-bn">${formatBdt(o.total)}</div>
+              </div>
+            </div>
+
+            <!-- One-Click Customer Notification Status Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#C68A2B]/30">
+              <button type="button" onclick="updateCustomerOrderStatus('${o.id}', 'confirmed')" class="btn-3d ${o.status === 'confirmed' ? 'btn-green' : 'btn-sand'} px-2.5 py-1.5 text-[11px]">
+                <span>✅ অর্ডার কনফার্ম</span>
+              </button>
+              <button type="button" onclick="updateCustomerOrderStatus('${o.id}', 'preparing')" class="btn-3d ${o.status === 'preparing' ? 'btn-orange' : 'btn-sand'} px-2.5 py-1.5 text-[11px]">
+                <span>🔥 কাজ চলমান</span>
+              </button>
+              <button type="button" onclick="updateCustomerOrderStatus('${o.id}', 'eta_5')" class="btn-3d ${o.status === 'eta_5' ? 'btn-orange' : 'btn-sand'} px-2.5 py-1.5 text-[11px]">
+                <span>⏱️ ৫ মিনিট লাগবে</span>
+              </button>
+              <button type="button" onclick="updateCustomerOrderStatus('${o.id}', 'eta_10')" class="btn-3d ${o.status === 'eta_10' ? 'btn-orange' : 'btn-sand'} px-2.5 py-1.5 text-[11px]">
+                <span>⏱️ ১০ মিনিট লাগবে</span>
+              </button>
+              <button type="button" onclick="updateCustomerOrderStatus('${o.id}', 'ready')" class="btn-3d ${o.status === 'ready' ? 'btn-green' : 'btn-sand'} px-2.5 py-1.5 text-[11px]">
+                <span>🎉 প্রস্তুত</span>
+              </button>
+              ${o.status !== 'cancelled' && o.status !== 'ready'
+                ? `<button type="button" onclick="updateCustomerOrderStatus('${o.id}', 'cancelled')" class="btn-3d btn-sand px-2 py-1.5 text-[11px] text-rose-700 ml-auto">✕ বাতিল</button>`
+                : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== OWNER-ONLY VISIBILITY: STAFF LOGIN TIMES & FULL DAY HISTORY ====================
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function renderOwnerVisibilitySections() {
+      const ownerSection = document.getElementById('owner-day-history-section');
+      if (!ownerSection) return;
+
+      if (!isUnlocked || !isOwner) {
+        ownerSection.classList.add('hidden');
+        return;
+      }
+
+      ownerSection.classList.remove('hidden');
+      const dateInput = document.getElementById('owner-history-date');
+      if (!dateInput.value) {
+        dateInput.value = getTodayIsoDate();
+      }
+      const targetDate = dateInput.value;
+
+      const dayOrders = (state.orders || []).filter(o => o && o.status !== 'cancelled' && String(o.createdAt || '').slice(0, 10) === targetDate);
+      const dayExpenses = (state.expenses || []).filter(e => e && String(e.createdAt || '').slice(0, 10) === targetDate);
+      const dayStockLogs = (state.stockLogs || []).filter(l => l && String(l.createdAt || '').slice(0, 10) === targetDate);
+      const dayLogins = (state.staffLoginLogs || []).filter(lg => lg && (lg.date === targetDate || String(lg.loginAt || '').slice(0, 10) === targetDate));
+
+      const totalDaySales = dayOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const totalDayExp = dayExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      document.getElementById('owner-day-sales').textContent = formatBdt(totalDaySales);
+      document.getElementById('owner-day-expense').textContent = formatBdt(totalDayExp);
+      document.getElementById('owner-day-net').textContent = formatBdt(totalDaySales - totalDayExp);
+      document.getElementById('owner-day-logins-count').textContent = `${toBn(dayLogins.length)}টি`;
+
+      const loginListEl = document.getElementById('owner-staff-login-list');
+      if (dayLogins.length === 0) {
+        loginListEl.innerHTML = `<div class="rounded-xl bg-[#FAF3E4] p-3 text-center font-bold text-[#5E4B3A]">এই তারিখে এখনো কোনো স্টাফ লগইন রেকর্ড নেই।</div>`;
+      } else {
+        loginListEl.innerHTML = dayLogins.map(lg => `
+          <div class="rounded-xl bg-[#FAF3E4] border border-[#C68A2B]/40 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${lg.role === 'owner' ? 'bg-[#2D6E35] text-[#FAF3E4]' : 'bg-[#DF5614] text-[#FAF3E4]'}">
+                ${lg.role === 'owner' ? '👑 ওনার' : '👷 স্টাফ'}
+              </span>
+              <span class="font-extrabold text-[#1E2528]">${lg.staffName || 'স্টাফ'}</span>
+            </div>
+            <span class="font-extrabold text-[#2D6E35] tabular-nums-bn">🕒 ${formatTimeBn(lg.loginAt)}</span>
+          </div>
+        `).join('');
+      }
+
+      const timelineEvents = [
+        ...dayLogins.map(lg => ({
+          ts: lg.loginAt,
+          badge: lg.role === 'owner' ? '👑 ওনার লগইন' : '👷 স্টাফ লগইন',
+          badgeCls: 'bg-[#2D6E35]/15 text-[#2D6E35]',
+          title: `${lg.staffName || 'স্টাফ'} ড্যাশবোর্ডে প্রবেশ করেছেন`,
+          amountText: ''
+        })),
+        ...dayOrders.map(o => ({
+          ts: o.createdAt,
+          badge: o.source === 'bulk_day' ? '⚡ পুরো দিনের সেল' : (o.source === 'counter' ? '🧾 কাউন্টার সেল' : '☕ অনলাইন অর্ডার'),
+          badgeCls: 'bg-[#DF5614]/15 text-[#DF5614]',
+          title: `${o.spot || 'Counter'} • ${(o.items || []).map(i => `${i.name} ×${toBn(i.qty)}`).join(', ')}${o.recordedBy ? ` (${o.recordedBy})` : ''}`,
+          amountText: `+${formatBdt(o.total)}`
+        })),
+        ...dayExpenses.map(e => ({
+          ts: e.createdAt,
+          badge: '💸 খরচ',
+          badgeCls: 'bg-rose-700/15 text-rose-800',
+          title: `${e.title || 'খরচ'}${e.recordedBy ? ` (${e.recordedBy})` : ''}`,
+          amountText: `−${formatBdt(e.amount)}`
+        })),
+        ...dayStockLogs.map(l => ({
+          ts: l.createdAt,
+          badge: '📦 স্টক আপডেট',
+          badgeCls: 'bg-[#C68A2B]/20 text-[#1E2528]',
+          title: `${l.itemName}: ${l.delta > 0 ? '+' : ''}${toBn(l.delta)} (${l.reason || 'আপডেট'})`,
+          amountText: ''
+        }))
+      ].sort((a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime());
+
+      document.getElementById('owner-full-day-count').textContent = `${toBn(timelineEvents.length)}টি রেকর্ড`;
+      const timelineEl = document.getElementById('owner-full-day-timeline');
+      if (timelineEvents.length === 0) {
+        timelineEl.innerHTML = `<div class="rounded-xl bg-[#FAF3E4] p-3 text-center font-bold text-[#5E4B3A]">এই তারিখে সারাদিনের কোনো কার্যক্রম নেই।</div>`;
+      } else {
+        timelineEl.innerHTML = timelineEvents.map(ev => `
+          <div class="rounded-xl bg-[#FAF3E4] border border-[#C68A2B]/35 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${ev.badgeCls}">${ev.badge}</span>
+                <span class="text-[11px] font-bold text-[#5E4B3A] tabular-nums-bn">${formatTimeBn(ev.ts)}</span>
+              </div>
+              <div class="font-bold text-[#1E2528] mt-0.5 truncate">${ev.title}</div>
+            </div>
+            ${ev.amountText ? `<span class="font-extrabold text-[#1E2528] whitespace-nowrap tabular-nums-bn">${ev.amountText}</span>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== END-OF-DAY BULK SALE ENTRY ====================
+    function initBulkSaleDate() {
+      const dateInput = document.getElementById('bulk-sale-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayIsoDate();
+      }
+      updateBulkSalePreview();
+    }
+
+    function updateBulkSalePreview() {
+      const cash = Math.max(0, Number(document.getElementById('bulk-cash-input').value || 0));
+      const bkash = Math.max(0, Number(document.getElementById('bulk-bkash-input').value || 0));
+      const total = cash + bkash;
+      document.getElementById('bulk-sale-total-preview').textContent = formatBdt(total);
+      document.getElementById('bulk-sale-breakdown-preview').textContent = `(ক্যাশ ${formatBdt(cash)} + বিকাশ ${formatBdt(bkash)})`;
+    }
+
+    function recordBulkDaySale() {
+      const dateVal = document.getElementById('bulk-sale-date').value || getTodayIsoDate();
+      const cash = Math.max(0, Number(document.getElementById('bulk-cash-input').value || 0));
+      const bkash = Math.max(0, Number(document.getElementById('bulk-bkash-input').value || 0));
+      const note = (document.getElementById('bulk-note-input').value || '').trim();
+      const total = cash + bkash;
+
+      if (total <= 0) {
+        playClickSound(240, 0.12);
+        showToast('ক্যাশ বা বিকাশের বিক্রির টাকা লিখুন!', 'error');
+        return;
+      }
+
+      const now = new Date();
+      const timePart = now.toTimeString().split(' ')[0];
+      const entryIso = `${dateVal}T${timePart}`;
+
+      const itemsSummary = [];
+      if (cash > 0) itemsSummary.push({ id: 'bulk-cash', name: `পুরো দিনের ক্যাশ সেল`, price: cash, qty: 1 });
+      if (bkash > 0) itemsSummary.push({ id: 'bulk-bkash', name: `পুরো দিনের বিকাশ সেল`, price: bkash, qty: 1 });
+
+      const payLabel = cash > 0 && bkash > 0 ? 'Cash + bKash' : (bkash > 0 ? 'bKash' : 'Cash');
+
+      state.orders.unshift({
+        id: 'DAY-' + String(Date.now()).slice(-5),
+        spot: `দিনশেষে মোট সেল (${dateVal})`,
+        customerName: note || 'পুরো দিনের ক্লোজিং হিসাব',
+        phone: '',
+        items: itemsSummary,
+        total,
+        cashAmount: cash,
+        bkashAmount: bkash,
+        paymentMethod: payLabel,
+        trxId: '',
+        note,
+        status: 'confirmed',
+        source: 'bulk_day',
+        recordedBy: activeStaffName || 'স্টাফ',
+        qualifiesStamp: false,
+        stampVerified: false,
+        createdAt: entryIso
+      });
+
+      saveState(true);
+      document.getElementById('bulk-cash-input').value = '';
+      document.getElementById('bulk-bkash-input').value = '';
+      document.getElementById('bulk-note-input').value = '';
+      updateBulkSalePreview();
+      playClickSound(780, 0.08);
+      renderAll();
+      showToast(`✓ পুরো দিনের মোট সেল ${formatBdt(total)} রেকর্ড হয়েছে!`);
+    }
+
+    // ==================== SINGLE-ITEM COUNTER / WALK-IN POS ====================
+    function renderWalkinGrid() {
+      const grid = document.getElementById('walkin-menu-grid');
+      grid.innerHTML = state.menu.map(item => {
+        const qty = walkinCart[item.id] || 0;
+        const isOut = item.badge === 'out_of_stock';
+        return `
+          <div class="sub-surface p-2.5 flex items-center justify-between gap-2 ${isOut ? 'opacity-60' : ''}">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-[#1E2528] truncate">${item.name}</div>
+              <div class="text-[11px] font-bold text-[#DF5614] tabular-nums-bn">${formatBdt(item.price)}</div>
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="adjustWalkinQty(${item.id}, -1)" class="btn-3d btn-sand w-7 h-7 text-xs">−</button>
+              <span class="w-5 text-center text-xs font-extrabold tabular-nums-bn">${toBn(qty)}</span>
+              <button type="button" onclick="adjustWalkinQty(${item.id}, 1)" ${isOut ? 'disabled' : ''} class="btn-3d btn-green w-7 h-7 text-xs">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateWalkinTotal();
+    }
+
+    function adjustWalkinQty(itemId, delta) {
+      playClickSound(580);
+      const next = (walkinCart[itemId] || 0) + delta;
+      if (next <= 0) delete walkinCart[itemId];
+      else walkinCart[itemId] = next;
+      renderWalkinGrid();
+    }
+
+    function updateWalkinTotal() {
+      let sum = 0;
+      Object.entries(walkinCart).forEach(([id, qty]) => {
+        const item = state.menu.find(m => m.id === Number(id));
+        if (item) sum += Number(item.price) * qty;
+      });
+      document.getElementById('walkin-total-amount').textContent = formatBdt(sum);
+    }
+
+    function submitWalkinSale() {
+      const entries = Object.entries(walkinCart);
+      if (entries.length === 0) {
+        showToast('অন্তত একটি আইটেম সিলেক্ট করুন', 'error');
+        return;
+      }
+
+      let total = 0;
+      const items = [];
+      entries.forEach(([id, qty]) => {
+        const item = state.menu.find(m => m.id === Number(id));
+        if (item) {
+          total += Number(item.price) * qty;
+          items.push({ id: item.id, name: item.name, price: Number(item.price), qty });
+          item.stock = Math.max(0, Number(item.stock || 0) - qty);
+          if (item.stock === 0) item.badge = 'out_of_stock';
+        }
+      });
+
+      const pay = document.getElementById('walkin-payment').value;
+      const phone = (document.getElementById('walkin-phone').value || '').replace(/\D/g, '');
+      const orderId = 'WK-' + String(Date.now()).slice(-5);
+      const qualifiesStamp = phone.length >= 10 && total >= 50;
+
+      state.orders.unshift({
+        id: orderId,
+        spot: 'Counter Walk-in',
+        customerName: 'কাউন্টার কাস্টমার',
+        phone,
+        items,
+        total,
+        paymentMethod: pay,
+        trxId: '',
+        note: '',
+        status: 'confirmed',
+        source: 'counter',
+        recordedBy: activeStaffName || 'স্টাফ',
+        qualifiesStamp,
+        stampVerified: qualifiesStamp,
+        createdAt: new Date().toISOString()
+      });
+
+      if (qualifiesStamp) {
+        if (!state.loyalty[phone]) state.loyalty[phone] = { entries: [] };
+        state.loyalty[phone].entries.unshift({
+          orderId,
+          amount: total,
+          verified: true,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      walkinCart = {};
+      document.getElementById('walkin-phone').value = '';
+      saveState(true);
+      playClickSound(760, 0.08);
+      renderAll();
+      showToast(`✓ কাউন্টার সেল ${formatBdt(total)} সেভ হয়েছে!`);
+    }
+
+    // ==================== STAMP BOX (10-STAMP LOYALTY) ====================
+    function addManualVerifiedStamp() {
+      const phone = (document.getElementById('admin-stamp-phone').value || '').replace(/\D/g, '');
+      const amount = Number(document.getElementById('admin-stamp-amount').value || 0);
+      if (phone.length < 10 || amount < 50) {
+        showToast('সঠিক মোবাইল নম্বর ও কমপক্ষে ৳৫০ লিখুন', 'error');
+        return;
+      }
+      if (!state.loyalty[phone]) state.loyalty[phone] = { entries: [] };
+      state.loyalty[phone].entries.unshift({
+        orderId: 'ST-' + String(Date.now()).slice(-4),
+        amount,
+        verified: true,
+        createdAt: new Date().toISOString()
+      });
+      saveState(true);
+      document.getElementById('admin-stamp-phone').value = '';
+      document.getElementById('admin-stamp-amount').value = '';
+      renderAll();
+      showToast(`✓ ${phone}-এ ১টি ভেরিফাইড স্ট্যাম্প যুক্ত হয়েছে!`);
+    }
+
+    function verifyCustomerStamp(phone, orderId) {
+      const rec = state.loyalty[phone];
+      if (!rec || !Array.isArray(rec.entries)) return;
+      const entry = rec.entries.find(e => e.orderId === orderId);
+      if (entry) entry.verified = true;
+      const ord = state.orders.find(o => o.id === orderId);
+      if (ord) {
+        ord.stampVerified = true;
+        if (ord.status === 'pending') ord.status = 'confirmed';
+      }
+      saveState(true);
+      renderAll();
+      showToast(`✓ স্ট্যাম্প ভেরিফাই সম্পন্ন (${phone})`);
+    }
+
+    function renderStampBox() {
+      const box = document.getElementById('stamp-box-list');
+      const phones = Object.keys(state.loyalty || {}).filter(p => Array.isArray(state.loyalty[p].entries) && state.loyalty[p].entries.length > 0);
+
+      if (phones.length === 0) {
+        box.innerHTML = `<div class="sub-surface p-3.5 text-center text-xs font-semibold text-[#5E4B3A]">এখনো কোনো কাস্টমার স্ট্যাম্প রেকর্ড নেই।</div>`;
+        return;
+      }
+
+      box.innerHTML = phones.map(phone => {
+        const entries = state.loyalty[phone].entries;
+        const verifiedCount = entries.filter(e => e.verified).length;
+        const pendingEntries = entries.filter(e => !e.verified);
+
+        return `
+          <div class="sub-surface p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-[#1E2528]">📱 ${phone}</div>
+              <div class="text-xs font-extrabold text-[#2D6E35] tabular-nums-bn">ভেরিফাইড: ${toBn(verifiedCount)} / ৯ ${verifiedCount >= 9 ? '🎡 স্পিন রেডি!' : ''}</div>
+            </div>
+            ${pendingEntries.length > 0 ? `
+              <div class="space-y-1">
+                ${pendingEntries.map(pe => `
+                  <div class="flex items-center justify-between rounded-xl bg-[#FAF3E4] px-2.5 py-1.5 text-[11px] border border-[#DF5614]/40">
+                    <span class="font-bold">অর্ডার ${pe.orderId} • ${formatBdt(pe.amount)} (অপেক্ষমাণ)</span>
+                    <button type="button" onclick="verifyCustomerStamp('${phone}', '${pe.orderId}')" class="btn-3d btn-green px-2.5 py-1 text-[10px]">✓ স্ট্যাম্প কনফার্ম</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== STOCK LEDGER (চিনি, দুধ, কাপ + যেকোনো নতুন স্টক যোগ) ====================
+    function addCustomStockMaterial() {
+      const name = (document.getElementById('new-stock-name').value || '').trim();
+      const unit = (document.getElementById('new-stock-unit').value || '').trim() || 'পিস';
+      const qty = Math.max(0, Number(document.getElementById('new-stock-qty').value || 0));
+
+      if (!name) {
+        playClickSound(240, 0.12);
+        showToast('নতুন স্টক আইটেমের নাম লিখুন!', 'error');
+        return;
+      }
+
+      if (!Array.isArray(state.rawMaterials)) state.rawMaterials = [];
+      const newMat = {
+        id: 'mat-' + Date.now(),
+        name,
+        unit,
+        stock: qty,
+        step: 1,
+        icon: '📦',
+        isDefault: false
+      };
+
+      state.rawMaterials.push(newMat);
+      state.stockLogs.unshift({
+        id: 'SL-' + Date.now(),
+        itemName: `${name} (${unit})`,
+        delta: qty,
+        reason: `নতুন স্টক আইটেম যোগ (${activeStaffName || 'অ্যাডমিন'})`,
+        createdAt: new Date().toISOString()
+      });
+
+      saveState(true);
+      document.getElementById('new-stock-name').value = '';
+      document.getElementById('new-stock-unit').value = '';
+      document.getElementById('new-stock-qty').value = '';
+      playClickSound(780, 0.08);
+      renderAll();
+      showToast(`✓ নতুন স্টক "${name}" (${toBn(qty)} ${unit}) যুক্ত হয়েছে!`);
+    }
+
+    function deleteCustomStockMaterial(matId) {
+      const mat = (state.rawMaterials || []).find(r => r.id === matId);
+      if (!mat || mat.isDefault) return;
+      state.rawMaterials = state.rawMaterials.filter(r => r.id !== matId);
+      state.stockLogs.unshift({
+        id: 'SL-' + Date.now(),
+        itemName: `${mat.name} (${mat.unit})`,
+        delta: -Number(mat.stock || 0),
+        reason: `কাস্টম স্টক মুছে ফেলা (${activeStaffName || 'অ্যাডমিন'})`,
+        createdAt: new Date().toISOString()
+      });
+      saveState(true);
+      playClickSound(420, 0.08);
+      renderAll();
+      showToast(`"${mat.name}" স্টক তালিকা থেকে মুছে ফেলা হয়েছে`);
+    }
+
+    function adjustRawMaterialStock(matId, delta) {
+      const mat = (state.rawMaterials || []).find(r => r.id === matId);
+      if (!mat) return;
+      mat.stock = Math.max(0, Number((Number(mat.stock || 0) + delta).toFixed(2)));
+      state.stockLogs.unshift({
+        id: 'SL-' + Date.now(),
+        itemName: `${mat.name} (${mat.unit})`,
+        delta,
+        reason: `কাঁচামাল স্টক আপডেট (${activeStaffName || 'অ্যাডমিন'})`,
+        createdAt: new Date().toISOString()
+      });
+      saveState(true);
+      playClickSound(600);
+      renderAll();
+    }
+
+    function renderRawMaterialsStock() {
+      const grid = document.getElementById('raw-materials-stock-grid');
+      if (!grid) return;
+
+      grid.innerHTML = (state.rawMaterials || []).map(mat => {
+        const step = Number(mat.step || 1);
+        return `
+          <div class="rounded-xl bg-[#FAF3E4] border border-[#C68A2B]/45 p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl flex-shrink-0">${mat.icon || '📦'}</span>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-[#1E2528] truncate">${mat.name}</div>
+                  <div class="text-[11px] font-bold text-[#2D6E35] tabular-nums-bn">বর্তমান: ${toBn(mat.stock)} ${mat.unit}</div>
+                </div>
+              </div>
+              ${!mat.isDefault
+                ? `<button type="button" onclick="deleteCustomStockMaterial('${mat.id}')" class="text-[11px] font-extrabold text-rose-700 px-1.5 py-0.5 rounded hover:bg-rose-700/10" title="স্টক আইটেম মুছুন">✕</button>`
+                : ''
+              }
+            </div>
+
+            <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-[#C68A2B]/25">
+              <button type="button" onclick="adjustRawMaterialStock('${mat.id}', -${step})" class="btn-3d btn-sand px-2.5 py-1 text-xs tabular-nums-bn">−${toBn(step)}</button>
+              <button type="button" onclick="adjustRawMaterialStock('${mat.id}', ${step})" class="btn-3d btn-green px-2.5 py-1 text-xs tabular-nums-bn">+${toBn(step)}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMenuStock(itemId, delta) {
+      const item = state.menu.find(m => m.id === itemId);
+      if (!item) return;
+      item.stock = Math.max(0, Number(item.stock || 0) + delta);
+      if (item.stock === 0) item.badge = 'out_of_stock';
+      else if (item.badge === 'out_of_stock') item.badge = 'none';
+
+      state.stockLogs.unshift({
+        id: 'SL-' + Date.now(),
+        itemName: item.name,
+        delta,
+        reason: `ম্যানুয়াল স্টক আপডেট (${activeStaffName || 'অ্যাডমিন'})`,
+        createdAt: new Date().toISOString()
+      });
+      saveState(true);
+      playClickSound(600);
+      renderAll();
+    }
+
+    function updateMenuItemPrice(itemId, newPrice) {
+      const item = state.menu.find(m => m.id === itemId);
+      if (!item) return;
+      const val = Math.max(1, Number(newPrice || item.price));
+      item.price = val;
+      saveState(true);
+      renderAll();
+      showToast(`✓ ${item.name}-এর দাম ${formatBdt(val)} আপডেট হয়েছে`);
+    }
+
+    function updateMenuItemBadge(itemId, badge) {
+      const item = state.menu.find(m => m.id === itemId);
+      if (!item) return;
+      item.badge = badge;
+      if (badge === 'out_of_stock') item.stock = 0;
+      saveState(true);
+      renderAll();
+    }
+
+    function resetMenuToDefaults() {
+      state.menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      saveState(true);
+      renderAll();
+      showToast('✓ মেনু ডিফল্ট দামে রিসেট হয়েছে');
+    }
+
+    function renderStockLedger() {
+      renderRawMaterialsStock();
+      const list = document.getElementById('stock-ledger-list');
+      list.innerHTML = state.menu.map(item => `
+        <div class="sub-surface p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-[#1E2528] truncate">${item.name}</div>
+              <div class="text-[11px] font-semibold text-[#5E4B3A] tabular-nums-bn">স্টক: <strong>${toBn(item.stock ?? 0)}</strong> কাপ/পিস</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-bold text-[#DF5614]">৳</span>
+              <input type="number" min="1" value="${item.price}" onchange="updateMenuItemPrice(${item.id}, this.value)" class="w-16 px-2 py-1 admin-input text-xs font-extrabold text-right tabular-nums-bn" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#C68A2B]/30">
+            <select onchange="updateMenuItemBadge(${item.id}, this.value)" class="px-2 py-1 admin-input text-[11px] font-bold">
+              <option value="none" ${item.badge === 'none' ? 'selected' : ''}>সাধারণ</option>
+              <option value="special" ${item.badge === 'special' ? 'selected' : ''}>★ স্পেশাল</option>
+              <option value="out_of_stock" ${item.badge === 'out_of_stock' ? 'selected' : ''}>স্টক আউট</option>
+            </select>
+
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="updateMenuStock(${item.id}, -5)" class="btn-3d btn-sand px-2 py-1 text-[11px] tabular-nums-bn">−৫</button>
+              <button type="button" onclick="updateMenuStock(${item.id}, 10)" class="btn-3d btn-green px-2 py-1 text-[11px] tabular-nums-bn">+১০</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== bKash QR IMAGE UPLOAD & OFFER STUDIO (3 MODES) ====================
+    async function handleBkashQrFileUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        showToast('QR ছবি অপটিমাইজ হচ্ছে...');
+        const dataUrl = await compressUploadedImageFile(file, 680, 0.85);
+        state.bkashQrImage = dataUrl;
+        saveState(true);
+        renderBkashQrAdminPreview();
+        playClickSound(800, 0.08);
+        showToast('✓ বিকাশ QR ছবি সেভ হয়েছে! কাস্টমার অ্যাপে লাইভ।');
+      } catch (err) {
+        showToast('QR ছবি আপলোড করা যায়নি, আবার চেষ্টা করুন', 'error');
+      }
+    }
+
+    function clearBkashQrImage() {
+      state.bkashQrImage = '';
+      const fileInput = document.getElementById('bkash-qr-file-input');
+      if (fileInput) fileInput.value = '';
+      saveState(true);
+      renderBkashQrAdminPreview();
+      playClickSound(420, 0.08);
+      showToast('কাস্টম QR ছবি মুছে ফেলা হয়েছে (ডিফল্ট QR চালু)');
+    }
+
+    function renderBkashQrAdminPreview() {
+      const img = document.getElementById('admin-bkash-qr-preview');
+      const placeholder = document.getElementById('admin-bkash-qr-placeholder');
+      if (!img || !placeholder) return;
+
+      if (state.bkashQrImage && state.bkashQrImage.trim() !== '') {
+        img.src = state.bkashQrImage;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    }
+
+    async function handleOfferImageFileUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        showToast('অফার ছবি আপলোড হচ্ছে...');
+        const dataUrl = await compressUploadedImageFile(file, 760, 0.82);
+        document.getElementById('offer-image-input').value = dataUrl;
+        updateAdminOfferImagePreview();
+        playClickSound(780, 0.08);
+        showToast('✓ অফার ছবি লোড হয়েছে — নিচের সেভ বাটনে চাপ দিন!');
+      } catch (err) {
+        showToast('ছবি লোড করা যায়নি', 'error');
+      }
+    }
+
+    function clearOfferImage() {
+      document.getElementById('offer-image-input').value = '';
+      const fileInput = document.getElementById('offer-image-file-input');
+      if (fileInput) fileInput.value = '';
+      updateAdminOfferImagePreview();
+    }
+
+    function updateAdminOfferImagePreview() {
+      const urlVal = (document.getElementById('offer-image-input').value || '').trim();
+      const wrap = document.getElementById('admin-offer-img-preview-wrap');
+      const img = document.getElementById('admin-offer-img-preview');
+      if (!wrap || !img) return;
+      if (urlVal) {
+        img.src = urlVal;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function populateOfferForm() {
+      renderBkashQrAdminPreview();
+
+      document.getElementById('offer-active-checkbox').checked = Boolean(state.offerActive);
+      document.getElementById('offer-mode-select').value = state.offerMode || 'discount';
+      document.getElementById('offer-badge-input').value = state.offerBadge || '';
+      document.getElementById('offer-promo-input').value = state.offerPromo || '';
+      document.getElementById('offer-title-input').value = state.offerTitle || '';
+      document.getElementById('offer-desc-input').value = state.offerDesc || '';
+      document.getElementById('offer-image-input').value = state.offerImage || '';
+      updateAdminOfferImagePreview();
+
+      const optionsHtml = state.menu.map(m => `<option value="${m.id}">${m.name} (৳${toBn(m.price)})</option>`).join('');
+      const s1 = document.getElementById('offer-item-select');
+      const c1 = document.getElementById('offer-combo-item1-select');
+      const c2 = document.getElementById('offer-combo-item2-select');
+      s1.innerHTML = optionsHtml;
+      c1.innerHTML = optionsHtml;
+      c2.innerHTML = optionsHtml;
+
+      s1.value = String(state.offerItemId || 6);
+      c1.value = String(state.offerComboItem1Id || 6);
+      c2.value = String(state.offerComboItem2Id || 17);
+      document.getElementById('offer-price-input').value = state.offerPrice || 25;
+      document.getElementById('offer-combo-price-input').value = state.offerComboPrice || 59;
+      toggleOfferModeFields();
+    }
+
+    function toggleOfferModeFields() {
+      const mode = document.getElementById('offer-mode-select').value;
+      const imgBox = document.getElementById('offer-image-studio-box');
+      const discFields = document.getElementById('offer-discount-fields');
+      const comboFields = document.getElementById('offer-combo-fields');
+
+      if (mode === 'text_only') {
+        imgBox.classList.add('hidden');
+        discFields.classList.add('hidden');
+        comboFields.classList.add('hidden');
+      } else if (mode === 'image_text') {
+        imgBox.classList.remove('hidden');
+        discFields.classList.add('hidden');
+        comboFields.classList.add('hidden');
+      } else if (mode === 'combo') {
+        imgBox.classList.remove('hidden');
+        discFields.classList.add('hidden');
+        comboFields.classList.remove('hidden');
+      } else {
+        // discount
+        imgBox.classList.remove('hidden');
+        discFields.classList.remove('hidden');
+        comboFields.classList.add('hidden');
+      }
+    }
+
+    function saveOfferSettings() {
+      const mode = document.getElementById('offer-mode-select').value;
+      state.offerActive = document.getElementById('offer-active-checkbox').checked;
+      state.offerMode = mode;
+      state.offerBadge = document.getElementById('offer-badge-input').value.trim() || 'আজকের বিশেষ অফার';
+      state.offerPromo = document.getElementById('offer-promo-input').value.trim();
+      state.offerTitle = document.getElementById('offer-title-input').value.trim();
+      state.offerDesc = document.getElementById('offer-desc-input').value.trim();
+      state.offerImage = mode === 'text_only' ? '' : document.getElementById('offer-image-input').value.trim();
+      state.offerItemId = Number(document.getElementById('offer-item-select').value);
+      state.offerPrice = Number(document.getElementById('offer-price-input').value || 25);
+      state.offerComboItem1Id = Number(document.getElementById('offer-combo-item1-select').value);
+      state.offerComboItem2Id = Number(document.getElementById('offer-combo-item2-select').value);
+      state.offerComboPrice = Number(document.getElementById('offer-combo-price-input').value || 59);
+      saveState(true);
+      playClickSound(780, 0.08);
+      showToast('✓ অফার আপডেট হয়ে কাস্টমার অ্যাপে লাইভ হয়েছে!');
+    }
+
+    // ==================== FINANCE KPIs, EXPENSE & PERIOD REPORTS ====================
+    function addExpenseRecord() {
+      const title = (document.getElementById('expense-title-input').value || '').trim();
+      const amount = Number(document.getElementById('expense-amount-input').value || 0);
+      if (!title || amount <= 0) {
+        showToast('খরচের বিবরণ ও সঠিক টাকা লিখুন', 'error');
+        return;
+      }
+      state.expenses.unshift({
+        id: 'EX-' + String(Date.now()).slice(-5),
+        title,
+        amount,
+        recordedBy: activeStaffName || 'স্টাফ',
+        createdAt: new Date().toISOString()
+      });
+      document.getElementById('expense-title-input').value = '';
+      document.getElementById('expense-amount-input').value = '';
+      saveState(true);
+      playClickSound(680);
+      renderAll();
+      showToast(`✓ খরচ ${formatBdt(amount)} রেকর্ড হয়েছে`);
+    }
+
+    function setFinancePeriod(period) {
+      playClickSound(580);
+      currentFinancePeriod = period;
+      ['today', 'week', 'month'].forEach(p => {
+        const btn = document.getElementById(`period-btn-${p}`);
+        if (p === period) {
+          btn.classList.remove('btn-sand');
+          btn.classList.add('btn-orange');
+        } else {
+          btn.classList.remove('btn-orange');
+          btn.classList.add('btn-sand');
+        }
+      });
+      renderFinanceStats();
+    }
+
+    function isWithinPeriod(isoStr, period) {
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return false;
+      const now = new Date();
+      if (period === 'today') {
+        return dt.toISOString().slice(0, 10) === getTodayIsoDate();
+      }
+      const days = period === 'week' ? 7 : 30;
+      const cutoff = now.getTime() - days * 24 * 60 * 60 * 1000;
+      return dt.getTime() >= cutoff;
+    }
+
+    function renderFinanceStats() {
+      const validOrders = (state.orders || []).filter(o => o && o.status !== 'cancelled');
+      const todayOrders = validOrders.filter(o => isWithinPeriod(o.createdAt, 'today'));
+      const todayExpenses = (state.expenses || []).filter(e => isWithinPeriod(e.createdAt, 'today'));
+      const todaySalesSum = todayOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const todayExpSum = todayExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      document.getElementById('kpi-today-sales').textContent = formatBdt(todaySalesSum);
+      document.getElementById('kpi-today-orders-count').textContent = `${toBn(todayOrders.length)}টি এন্ট্রি`;
+      document.getElementById('kpi-today-expense').textContent = formatBdt(todayExpSum);
+      document.getElementById('kpi-today-profit').textContent = formatBdt(todaySalesSum - todayExpSum);
+
+      let pendingStamps = 0;
+      Object.values(state.loyalty || {}).forEach(rec => {
+        if (rec && Array.isArray(rec.entries)) {
+          pendingStamps += rec.entries.filter(e => !e.verified).length;
+        }
+      });
+      const pendingOrders = (state.orders || []).filter(o => o && o.status === 'pending').length;
+      document.getElementById('kpi-pending-stamps').textContent = `${toBn(pendingStamps)}টি`;
+      document.getElementById('kpi-pending-orders').textContent = `পেন্ডিং অর্ডার: ${toBn(pendingOrders)}`;
+
+      const periodIncome = validOrders
+        .filter(o => isWithinPeriod(o.createdAt, currentFinancePeriod))
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+      const periodExpense = (state.expenses || [])
+        .filter(e => isWithinPeriod(e.createdAt, currentFinancePeriod))
+        .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      document.getElementById('rep-income').textContent = formatBdt(periodIncome);
+      document.getElementById('rep-expense').textContent = formatBdt(periodExpense);
+      document.getElementById('rep-profit').textContent = formatBdt(periodIncome - periodExpense);
+    }
+
+    // ==================== HISTORY TABS ====================
+    function setHistoryTab(tab) {
+      playClickSound(560);
+      currentHistoryTab = tab;
+      ['orders', 'expenses', 'stock'].forEach(t => {
+        const btn = document.getElementById(`htab-${t}`);
+        if (t === tab) {
+          btn.classList.remove('btn-sand');
+          btn.classList.add('btn-orange');
+        } else {
+          btn.classList.remove('btn-orange');
+          btn.classList.add('btn-sand');
+        }
+      });
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const box = document.getElementById('history-content-list');
+      if (currentHistoryTab === 'expenses') {
+        if (state.expenses.length === 0) {
+          box.innerHTML = `<div class="sub-surface p-4 text-center text-xs font-semibold text-[#5E4B3A]">কোনো খরচের রেকর্ড নেই।</div>`;
+          return;
+        }
+        box.innerHTML = state.expenses.slice(0, 40).map(e => `
+          <div class="sub-surface p-3 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-extrabold text-[#1E2528]">💸 ${e.title}</div>
+              <div class="text-[11px] text-[#5E4B3A]">${formatDateTimeBn(e.createdAt)}${e.recordedBy ? ` • ${e.recordedBy}` : ''}</div>
+            </div>
+            <div class="font-extrabold text-[#DF5614] tabular-nums-bn">${formatBdt(e.amount)}</div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (currentHistoryTab === 'stock') {
+        if (state.stockLogs.length === 0) {
+          box.innerHTML = `<div class="sub-surface p-4 text-center text-xs font-semibold text-[#5E4B3A]">কোনো স্টক লগ নেই।</div>`;
+          return;
+        }
+        box.innerHTML = state.stockLogs.slice(0, 40).map(l => `
+          <div class="sub-surface p-3 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-extrabold text-[#1E2528]">📦 ${l.itemName}</div>
+              <div class="text-[11px] text-[#5E4B3A]">${l.reason || ''} • ${formatDateTimeBn(l.createdAt)}</div>
+            </div>
+            <div class="font-extrabold ${l.delta >= 0 ? 'text-[#2D6E35]' : 'text-rose-700'} tabular-nums-bn">
+              ${l.delta >= 0 ? '+' : ''}${toBn(l.delta)}
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (state.orders.length === 0) {
+        box.innerHTML = `<div class="sub-surface p-4 text-center text-xs font-semibold text-[#5E4B3A]">কোনো সেল বা অর্ডার রেকর্ড নেই।</div>`;
+        return;
+      }
+
+      box.innerHTML = state.orders.slice(0, 50).map(o => {
+        const badge = o.source === 'bulk_day'
+          ? '<span class="px-2 py-0.5 rounded-full bg-[#2D6E35] text-[#FAF3E4] text-[10px] font-extrabold">⚡ পুরো দিনের সেল</span>'
+          : (o.source === 'counter'
+            ? '<span class="px-2 py-0.5 rounded-full bg-[#DF5614] text-[#FAF3E4] text-[10px] font-extrabold">🧾 কাউন্টার</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-[#C68A2B]/25 text-[#1E2528] text-[10px] font-extrabold">☕ অনলাইন</span>');
+        const itemsText = (o.items || []).map(i => `${i.name} ×${toBn(i.qty)}`).join(', ');
+        return `
+          <div class="sub-surface p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${badge}
+                <span class="font-extrabold text-[#1E2528]">${o.spot || ''}</span>
+                <span class="text-[11px] text-[#5E4B3A]">• ${o.paymentMethod || 'Cash'}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-[#1E2528] truncate mt-0.5">${itemsText}</div>
+              <div class="text-[10px] text-[#5E4B3A]">${formatDateTimeBn(o.createdAt)}${o.recordedBy ? ` • এন্ট্রি: ${o.recordedBy}` : ''}</div>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <div class="text-sm font-extrabold text-[#2D6E35] tabular-nums-bn">${formatBdt(o.total)}</div>
+              <div class="text-[10px] font-bold text-[#5E4B3A]">#${o.id}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderRoleBadge();
+      renderFinanceStats();
+      renderLiveCustomerOrders();
+      initBulkSaleDate();
+      renderWalkinGrid();
+      renderStampBox();
+      renderStockLedger();
+      populateOfferForm();
+      renderOwnerVisibilitySections();
+      renderHistoryList();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      state = loadState();
+      setDashboardLockedState(true);
+      selectLoginRole('staff');
+      initFirebaseRealtimeSync();
+    });
+  </script>
+</body>
+</html>
